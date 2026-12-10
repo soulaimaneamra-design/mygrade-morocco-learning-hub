@@ -1,0 +1,32 @@
+import { Link } from "@tanstack/react-router";
+import type { StudyTab } from "@/data/features";
+import { cn } from "@/lib/utils";
+
+export const studyTabs: { id: StudyTab; label: string }[] = [
+  { id: "lessons", label: "الدروس" },
+  { id: "exams", label: "الامتحانات" },
+  { id: "planner", label: "المخطط" },
+];
+
+export function StudyTabs({ active }: { active: StudyTab }) {
+  return (
+    <nav aria-label="أقسام الدراسة" className="grid grid-cols-3 gap-1 rounded-2xl bg-card p-1 shadow-lift">
+      {studyTabs.map((tab) => (
+        <Link
+          key={tab.id}
+          to="/study"
+          search={{ tab: tab.id }}
+          replace
+          resetScroll={false}
+          aria-current={tab.id === active ? "page" : undefined}
+          className={cn(
+            "grid h-11 place-items-center rounded-xl text-sm font-semibold text-muted-foreground outline-hidden focus-visible:ring-3 focus-visible:ring-ring/40",
+            tab.id === active && "bg-primary text-primary-foreground",
+          )}
+        >
+          {tab.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

@@ -1,28 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Calculator } from "lucide-react";
-import { ComingSoonPage, type PlannedItem } from "@/components/shared/ComingSoonPage";
-
-const items: PlannedItem[] = [
-  { title: "حاسبة المعدل", description: "إدخال النقط والمعاملات وحساب المعدل مباشرة على الهاتف.", status: "soon" },
-  { title: "معاملات المواد حسب المستوى", description: "معاملات جاهزة لكل مستوى وشعبة في النظام المغربي.", status: "soon" },
-  { title: "حفظ النقط", description: "حفظ نقطك واسترجاعها من أي جهاز.", status: "backend" },
-  { title: "تطور المعدل", description: "رسم يوضح تطور معدلك خلال السنة.", status: "backend" },
-];
+import { GradeCalculator } from "@/components/grades/GradeCalculator";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/grades")({
   head: () => ({
-    meta: [
-      { title: "النقط والمعدل — MyGrade" },
-      { name: "description", content: "احسب معدلك وتابع نقطك في كل مادة مع MyGrade." },
-      { property: "og:title", content: "النقط والمعدل — MyGrade" },
-      { property: "og:description", content: "احسب معدلك وتابع نقطك في كل مادة مع MyGrade." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: pageMeta(
+      "حاسبة المعدل — MyGrade",
+      "احسب معدلك العام حسب المواد والمعاملات ونقط الفروض، للتلاميذ المغاربة.",
+    ),
   }),
-  component: Page,
+  component: GradesPage,
 });
 
-function Page() {
-  return <ComingSoonPage title="النقط والمعدل" intro="حاسبة المعدل ومتابعة النقط حسب المواد والمعاملات." icon={Calculator} items={items} />;
+function GradesPage() {
+  return (
+    <div className="min-h-screen pb-28">
+      <PageHeader title="حاسبة المعدل" subtitle="المواد، المعاملات ونقط الفروض" />
+      <main className="mx-auto max-w-3xl px-5 pt-5">
+        <GradeCalculator />
+      </main>
+    </div>
+  );
 }

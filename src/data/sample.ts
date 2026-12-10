@@ -1,3 +1,5 @@
+import type { Subject } from "@/lib/grades";
+
 /**
  * Sample content shown on the homepage until real data is connected.
  * Everything here is illustrative and labelled as such in the interface.
@@ -44,4 +46,41 @@ export const sampleSubjectProgress: SubjectProgress[] = [
   { subject: "الرياضيات", percent: 70 },
   { subject: "الفيزياء والكيمياء", percent: 45 },
   { subject: "اللغة العربية", percent: 60 },
+];
+
+
+/** Starting point for the grade calculator. Coefficients vary by level and track, so every value is editable. */
+export const starterSubjects: Subject[] = [
+  { id: "ar", name: "اللغة العربية", coefficient: "2", grades: ["", ""] },
+  { id: "fr", name: "اللغة الفرنسية", coefficient: "4", grades: ["", ""] },
+  { id: "math", name: "الرياضيات", coefficient: "7", grades: ["", ""] },
+  { id: "pc", name: "الفيزياء والكيمياء", coefficient: "7", grades: ["", ""] },
+  { id: "svt", name: "علوم الحياة والأرض", coefficient: "5", grades: ["", ""] },
+];
+
+export interface LibraryItem {
+  id: string;
+  subject: string;
+  title: string;
+  detail: string;
+}
+
+export const sampleLessons: LibraryItem[] = [
+  { id: "l1", subject: "الرياضيات", title: "المعادلات والمتراجحات", detail: "الثالثة إعدادي" },
+  { id: "l2", subject: "الفيزياء والكيمياء", title: "التيار الكهربائي المتناوب", detail: "الثالثة إعدادي" },
+  { id: "l3", subject: "اللغة العربية", title: "الجملة الاسمية والجملة الفعلية", detail: "السادس ابتدائي" },
+  { id: "l4", subject: "علوم الحياة والأرض", title: "الاستهلاك والتنفس الخلوي", detail: "الثانية باكالوريا" },
+];
+
+export const sampleExams: LibraryItem[] = [
+  { id: "e1", subject: "الرياضيات", title: "الامتحان الوطني الموحد", detail: "الثانية باكالوريا · علوم فيزيائية" },
+  { id: "e2", subject: "اللغة الفرنسية", title: "الامتحان الجهوي الموحد", detail: "الأولى باكالوريا" },
+  { id: "e3", subject: "الرياضيات", title: "الامتحان الجهوي الموحد", detail: "الثالثة إعدادي" },
+  { id: "e4", subject: "الفيزياء والكيمياء", title: "فرض محروس رقم 1", detail: "الجذع المشترك" },
+];
+
+export const assistantSuggestions: string[] = [
+  "اشرح لي مبرهنة فيثاغورس",
+  "كيف أراجع للامتحان الجهوي؟",
+  "لخّص لي درس التنفس الخلوي",
 ];

@@ -35,4 +35,6 @@ use the editor.
 - Content and configuration live in `src/data/` (`features.ts`, `navigation.ts`, `sample.ts`); components receive it as props. Why: swapping sample data for real data later touches one folder.
 - Components are grouped by area: `src/components/layout`, `src/components/home`, `src/components/shared`; add a folder per new area. Why: each stage adds an area without touching others.
 - A bottom tab = one entry in `src/data/navigation.ts` plus one route file; `BottomNav` renders in `__root.tsx`. Why: single source of truth for navigation.
-- Unbuilt features carry a `FeatureStatus` (`soon` or `backend`) shown with `StatusBadge`; sample data is labelled with `SampleTag`. Why: the owner requires no fake working features.
+- Every feature carries a `FeatureStatus` (`ready`, `soon` or `backend`) shown with `StatusBadge`; sample data is labelled with `SampleTag`, and anything that needs a server says so with `<Notice tone="backend">`. Why: the owner requires no fake working features.
+- Student data (grades, planner, profile, assistant questions) lives in memory in `src/store/app-store.tsx`, with no browser storage except the theme; replace those `useState` calls with queries when a backend is added. Why: no database is connected yet and nothing may pretend to be saved.
+- Calculation rules live in `src/lib/` as pure functions with a test in `src/test/`; inner pages use `PageHeader` (back button to `/`). Why: rules stay testable and navigation stays consistent.

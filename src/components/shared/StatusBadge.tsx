@@ -1,8 +1,9 @@
-import { Clock, Server } from "lucide-react";
+import { Check, Clock, Server } from "lucide-react";
 import type { FeatureStatus } from "@/data/features";
 import { cn } from "@/lib/utils";
 
 const config = {
+  ready: { label: "متاح", icon: Check, className: "bg-success/15 text-success" },
   soon: { label: "قريباً", icon: Clock, className: "bg-secondary text-secondary-foreground" },
   backend: {
     label: "يتطلب خادماً",

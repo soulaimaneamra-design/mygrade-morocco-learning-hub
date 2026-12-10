@@ -1,28 +1,57 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { GraduationCap } from "lucide-react";
-import { ComingSoonPage, type PlannedItem } from "@/components/shared/ComingSoonPage";
-
-const items: PlannedItem[] = [
-  { title: "مكتبة الدروس", description: "دروس وملخصات مرتبة حسب المستوى والمادة.", status: "backend" },
-  { title: "مكتبة الامتحانات", description: "فروض وامتحانات سابقة مع عناصر الإجابة.", status: "backend" },
-  { title: "مخطط المراجعة", description: "جدول أسبوعي لتنظيم المراجعة والتذكير بالفروض.", status: "backend" },
-  { title: "الدفتر الرقمي", description: "ملاحظات وملخصات شخصية محفوظة في حسابك.", status: "backend" },
-];
+import { BookOpen, FileText } from "lucide-react";
+import { z } from "zod";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Notice } from "@/components/shared/Notice";
+import { LibraryList } from "@/components/study/LibraryList";
+import { StudyPlanner } from "@/components/study/StudyPlanner";
+import { StudyTabs, studyTabs } from "@/components/study/StudyTabs";
+import { sampleExams, sampleLessons } from "@/data/sample";
+import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/study")({
+  validateSearch: z.object({ tab: z.string().optional() }),
   head: () => ({
-    meta: [
-      { title: "الدراسة — MyGrade" },
-      { name: "description", content: "دروس، امتحانات، مخطط مراجعة ودفتر رقمي للتلاميذ المغاربة." },
-      { property: "og:title", content: "الدراسة — MyGrade" },
-      { property: "og:description", content: "دروس، امتحانات، مخطط مراجعة ودفتر رقمي للتلاميذ المغاربة." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: pageMeta(
+      "الدراسة — MyGrade",
+      "الدروس، الامتحانات ومخطط المراجعة للتلاميذ المغاربة من الابتدائي إلى الباكالوريا.",
+    ),
   }),
-  component: Page,
+  component: StudyPage,
 });
 
-function Page() {
-  return <ComingSoonPage title="الدراسة" intro="كل ما تحتاجه للمراجعة: الدروس، الامتحانات، المخطط والدفتر." icon={GraduationCap} items={items} />;
+function StudyPage() {
+  const { tab } = Route.useSearch();
+  const active = studyTabs.find((t) => t.id === tab)?.id ?? "lessons";
+
+  return (
+    <div className="min-h-screen pb-28">
+      <PageHeader title="الدراسة" subtitle="الدروس، الامتحانات ومخطط المراجعة" />
+      <main className="mx-auto max-w-3xl px-5 pt-5">
+        <StudyTabs active={active} />
+
+        <div className="mt-5">
+          {active === "lessons" ? (
+            <LibraryList
+              items={sampleLessons}
+              icon={BookOpen}
+              notice="مكتبة الدروس غير متوفرة بعد. العناوين أسفله أمثلة توضيحية ولا يمكن فتحها: المحتوى يتطلب خادماً."
+            />
+          ) : null}
+          {active === "exams" ? (
+            <LibraryList
+              items={sampleExams}
+              icon={FileText}
+              notice="مكتبة الامتحانات غير متوفرة بعد. العناوين أسفله أمثلة توضيحية ولا يمكن فتحها: الملفات تتطلب خادماً."
+            />
+          ) : null}
+          {active === "planner" ? <StudyPlanner /> : null}
+        </div>
+
+        {active === "planner" ? null : (
+          <Notice className="mt-5">الدفتر الرقمي سيُضاف هنا لاحقاً، ويتطلب هو أيضاً خادماً.</Notice>
+        )}
+      </main>
+    </div>
+  );
 }

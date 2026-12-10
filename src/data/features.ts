@@ -10,10 +10,13 @@ import {
 import type { NavPath } from "./navigation";
 
 /**
+ * "ready"   = works now on the device (nothing is saved permanently).
  * "soon"    = not built yet, can work on the device alone.
  * "backend" = not built yet, needs accounts / stored data / an AI service.
  */
-export type FeatureStatus = "soon" | "backend";
+export type FeatureStatus = "ready" | "soon" | "backend";
+
+export type StudyTab = "lessons" | "exams" | "planner";
 
 export interface Feature {
   id: string;
@@ -21,6 +24,8 @@ export interface Feature {
   description: string;
   icon: LucideIcon;
   to: NavPath;
+  /** Opens a specific tab of the study page. */
+  tab?: StudyTab;
   status: FeatureStatus;
   keywords: string[];
 }
@@ -32,7 +37,7 @@ export const features: Feature[] = [
     description: "احسب معدلك حسب المواد والمعاملات.",
     icon: Calculator,
     to: "/grades",
-    status: "soon",
+    status: "ready",
     keywords: ["نقط", "معدل", "معامل", "حساب", "grades"],
   },
   {
@@ -41,6 +46,7 @@ export const features: Feature[] = [
     description: "دروس مرتبة حسب المستوى والمادة.",
     icon: BookOpen,
     to: "/study",
+    tab: "lessons",
     status: "backend",
     keywords: ["درس", "دروس", "ملخصات", "lessons"],
   },
@@ -50,6 +56,7 @@ export const features: Feature[] = [
     description: "فروض وامتحانات سابقة مع التصحيح.",
     icon: FileText,
     to: "/study",
+    tab: "exams",
     status: "backend",
     keywords: ["امتحان", "فروض", "وطني", "جهوي", "exams"],
   },
@@ -68,7 +75,8 @@ export const features: Feature[] = [
     description: "نظّم أوقات المراجعة والفروض.",
     icon: CalendarDays,
     to: "/study",
-    status: "backend",
+    tab: "planner",
+    status: "ready",
     keywords: ["جدول", "تخطيط", "مراجعة", "وقت", "planner"],
   },
   {
