@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project structure
+
+- UI text is Arabic and the document is `dir="rtl"`: use logical Tailwind classes (`ps-`, `pe-`, `start-`, `end-`), never `left`/`right`; wrap formulas and Latin text in `dir="ltr"`. Why: keeps RTL layout correct everywhere.
+- Content and configuration live in `src/data/` (`features.ts`, `navigation.ts`, `sample.ts`); components receive it as props. Why: swapping sample data for real data later touches one folder.
+- Components are grouped by area: `src/components/layout`, `src/components/home`, `src/components/shared`; add a folder per new area. Why: each stage adds an area without touching others.
+- A bottom tab = one entry in `src/data/navigation.ts` plus one route file; `BottomNav` renders in `__root.tsx`. Why: single source of truth for navigation.
+- Unbuilt features carry a `FeatureStatus` (`soon` or `backend`) shown with `StatusBadge`; sample data is labelled with `SampleTag`. Why: the owner requires no fake working features.

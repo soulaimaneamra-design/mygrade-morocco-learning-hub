@@ -1,0 +1,91 @@
+import {
+  BookOpen,
+  Calculator,
+  CalendarDays,
+  FileText,
+  NotebookPen,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
+import type { NavPath } from "./navigation";
+
+/**
+ * "soon"    = not built yet, can work on the device alone.
+ * "backend" = not built yet, needs accounts / stored data / an AI service.
+ */
+export type FeatureStatus = "soon" | "backend";
+
+export interface Feature {
+  id: string;
+  title: string;
+  description: string;
+  icon: LucideIcon;
+  to: NavPath;
+  status: FeatureStatus;
+  keywords: string[];
+}
+
+export const features: Feature[] = [
+  {
+    id: "grade-calculator",
+    title: "حاسبة المعدل",
+    description: "احسب معدلك حسب المواد والمعاملات.",
+    icon: Calculator,
+    to: "/grades",
+    status: "soon",
+    keywords: ["نقط", "معدل", "معامل", "حساب", "grades"],
+  },
+  {
+    id: "lessons",
+    title: "مكتبة الدروس",
+    description: "دروس مرتبة حسب المستوى والمادة.",
+    icon: BookOpen,
+    to: "/study",
+    status: "backend",
+    keywords: ["درس", "دروس", "ملخصات", "lessons"],
+  },
+  {
+    id: "exams",
+    title: "مكتبة الامتحانات",
+    description: "فروض وامتحانات سابقة مع التصحيح.",
+    icon: FileText,
+    to: "/study",
+    status: "backend",
+    keywords: ["امتحان", "فروض", "وطني", "جهوي", "exams"],
+  },
+  {
+    id: "assistant",
+    title: "المساعد الذكي",
+    description: "اسأل واحصل على شرح مبسط.",
+    icon: Sparkles,
+    to: "/assistant",
+    status: "backend",
+    keywords: ["ذكاء", "اصطناعي", "شرح", "سؤال", "ai"],
+  },
+  {
+    id: "planner",
+    title: "مخطط المراجعة",
+    description: "نظّم أوقات المراجعة والفروض.",
+    icon: CalendarDays,
+    to: "/study",
+    status: "backend",
+    keywords: ["جدول", "تخطيط", "مراجعة", "وقت", "planner"],
+  },
+  {
+    id: "notebook",
+    title: "الدفتر الرقمي",
+    description: "دوّن ملاحظاتك وملخصاتك.",
+    icon: NotebookPen,
+    to: "/study",
+    status: "backend",
+    keywords: ["ملاحظات", "دفتر", "تدوين", "notes"],
+  },
+];
+
+export function filterFeatures(list: Feature[], query: string): Feature[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return list;
+  return list.filter((f) =>
+    [f.title, f.description, ...f.keywords].some((text) => text.toLowerCase().includes(q)),
+  );
+}
