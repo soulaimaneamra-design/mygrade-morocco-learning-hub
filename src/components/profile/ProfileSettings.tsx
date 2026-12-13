@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { studentProfile } from "@/lib/mygrade-student";
 import { Check, Monitor, Moon, Sun, UserRound } from "lucide-react";
 import { Notice } from "@/components/shared/Notice";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -34,39 +35,103 @@ const themes: { id: ThemeChoice; label: string; icon: typeof Sun }[] = [
 ];
 
 export function ProfileSettings() {
-  const { profile, setProfile, theme, setTheme } = useAppStore();
+  const { profile, setProfile } = useAppStore();
+  const { theme, setTheme } = useAppStore();
+  /** "synced" when a Supabase session exists and the profile was loaded/saved to the server. */
+  const [sync, setSync] = useState<"checking" | "synced" | "offline">("checking");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const { data } = await studentProfile.get(); // throws only on network error
+        if (!mounted) return;
+        if (data) {
+          setSync("synced");
+          setProfile({ name: data.full_name, levelId: data.level_id ?? "" });
+        } else {
+          setSync("offline");
+        }
+      } catch {
+        if (!mounted) return;
+        setSync("offline");
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const save = async () => {
+    setError(null);
+    setProfile({ name: profile.name, levelId: profile.levelId });
+    if (sync !== "synced") {
+      // No session yet: edits are kept on this device only.
+      return;
+    }
+    try {
+      const { error: supabaseError } = await studentProfile.update(
+        profile.name,
+        profile.levelId,
+      );
+      if (supabaseError) throw supabaseError;
+      setSync("synced");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "تعذّر حفظ التعديلات في الخادم");
+    }
+  };
+
+  const signedIn = sync === "synced";
 
   return (
     <div className="space-y-4">
-      <Card title="معلومات الحساب" aside={<StatusBadge status="backend" />}>
+      <Card
+        title="معلومات الحساب"
+        aside={<StatusBadge status={signedIn ? "ready" : "backend"} />}
+      >
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
           <span className="grid size-14 place-items-center rounded-full bg-primary-soft text-primary">
             <UserRound className="size-7" aria-hidden />
           </span>
           <div className="min-w-0">
-            <p className="truncate font-semibold">{profile.name.trim() || "تلميذ(ة) زائر(ة)"}</p>
-            <p className="text-xs text-muted-foreground">لم يتم تسجيل الدخول</p>
+            <p className="truncate font-semibold">
+              {profile.name.trim() || "تلميذ(ة) زائر(ة)"}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {signedIn ? "مزامنة مع حسابك على الخادم" : "لم يتم تسجيل الدخول"}
+            </p>
           </div>
         </div>
+
+        {error && <Notice className="mt-3">{error}</Notice>}
+        {!signedIn && sync !== "checking" && (
+          <Notice className="mt-3">
+            التعديلات تُحفظ على هذا الجهاز فقط. لتسجيل الدخول ومزامنة الاسم
+            والمستوى مع حسابك في Supabase، يُحتاج تفعيل تسجيل الدخول (قيد
+            التطوير).
+          </Notice>
+        )}
+
         <label className="mt-4 block">
           <span className="mb-1 block text-[11px] text-muted-foreground">الاسم</span>
           <input
             value={profile.name}
-            onChange={(e) => setProfile((prev) => ({ ...prev, name: e.target.value }))}
+            onChange={(e) =>
+              setProfile((prev) => ({ ...prev, name: e.target.value }))
+            }
             placeholder="اكتب اسمك"
             maxLength={40}
             className={field}
           />
         </label>
-        <button
-          type="button"
-          disabled
-          className="mt-3 h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground opacity-50"
-        >
-          تسجيل الدخول غير متاح بعد
+        <button type="button" onClick={save} className="mt-3 h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground">
+          حفظ التغييرات
         </button>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          إنشاء الحسابات وتسجيل الدخول والبريد الإلكتروني تتطلب خادماً، ولم تُضف بعد.
+          الاسم والمستوى (حتى 40 حرفاً) يُخزّنان في ملفك الشخصي في جدول
+          <code className="font-mono text-[11px]">profiles</code> عند تسجيل
+          الدخول.
         </p>
       </Card>
 
@@ -139,9 +204,6 @@ export function ProfileSettings() {
         <p className="mt-2 text-xs text-muted-foreground">يُحفظ المظهر على هذا الهاتف.</p>
       </Card>
 
-      <Notice tone="backend">
-        الاسم والمستوى يبقيان ما دام التطبيق مفتوحاً فقط. حفظهما في حسابك يتطلب خادماً.
-      </Notice>
     </div>
   );
 }
