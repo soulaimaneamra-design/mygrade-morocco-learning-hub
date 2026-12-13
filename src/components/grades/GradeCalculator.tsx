@@ -1,7 +1,6 @@
 import { Plus, RotateCcw } from "lucide-react";
 import { Notice } from "@/components/shared/Notice";
-import { starterSubjects } from "@/data/sample";
-import { newId, useAppStore } from "@/store/app-store";
+import { useAppStore } from "@/store/app-store";
 import { GradeSummary } from "./GradeSummary";
 import { SubjectCard } from "./SubjectCard";
 
@@ -13,8 +12,7 @@ export function GradeCalculator() {
       <GradeSummary subjects={subjects} />
 
       <Notice>
-        المواد والمعاملات المقترحة مجرد نقطة بداية، وهي تختلف حسب المستوى والشعبة: عدّلها لتطابق
-        مقررك.
+        المواد والمعاملات المقترحة مجرد نقطة بداية، وهي تختلف حسب المستوى والشعبة: عدّلها لتطابق مقررك.
       </Notice>
 
       <ul className="space-y-3">
@@ -39,24 +37,18 @@ export function GradeCalculator() {
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
         <button
           type="button"
-          onClick={() =>
-            setSubjects((prev) => [
-              ...prev,
-              { id: newId(), name: "", coefficient: "1", grades: ["", ""] },
-            ])
-          }
-          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground"
-        >
-          <Plus className="size-4" aria-hidden />
-          إضافة مادة
+          onClick={() => setSubjects((prev) => [
+            ...prev,
+            { id: "new-1", name: "", coefficient: "1", grades: ["", ""] },
+          ])}
+          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground">
+          <Plus className="size-4" aria-hidden /> إضافة مادة
         </button>
         <button
           type="button"
           onClick={() => setSubjects(starterSubjects)}
-          className="flex h-12 items-center justify-center gap-2 rounded-xl border bg-card px-4 text-sm font-medium"
-        >
-          <RotateCcw className="size-4" aria-hidden />
-          إعادة التعيين
+          className="flex h-12 items-center justify-center gap-2 rounded-xl border bg-card px-4 text-sm font-medium">
+          <RotateCcw className="size-4" aria-hidden /> إعادة التعيين
         </button>
       </div>
 

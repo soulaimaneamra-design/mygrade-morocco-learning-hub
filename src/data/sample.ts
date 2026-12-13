@@ -49,13 +49,16 @@ export const sampleSubjectProgress: SubjectProgress[] = [
 ];
 
 
-/** Starting point for the grade calculator. Coefficients vary by level and track, so every value is editable. */
+/** Starting point for the grade calculator.
+ * Coefficients vary by level and track, so every value is editable.
+ * Default: common core suitable for any level until user selects their level/stream.
+ */
 export const starterSubjects: Subject[] = [
-  { id: "ar", name: "اللغة العربية", coefficient: "2", grades: ["", ""] },
+  { id: "ar", name: "اللغة العربية", coefficient: "4", grades: ["", ""] },
   { id: "fr", name: "اللغة الفرنسية", coefficient: "4", grades: ["", ""] },
-  { id: "math", name: "الرياضيات", coefficient: "7", grades: ["", ""] },
-  { id: "pc", name: "الفيزياء والكيمياء", coefficient: "7", grades: ["", ""] },
-  { id: "svt", name: "علوم الحياة والأرض", coefficient: "5", grades: ["", ""] },
+  { id: "math", name: "الرياضيات", coefficient: "4", grades: ["", ""] },
+  { id: "pc", name: "الفيزياء والكيمياء", coefficient: "4", grades: ["", ""] },
+  { id: "svt", name: "علوم الحياة والأرض", coefficient: "3", grades: ["", ""] },
 ];
 
 export interface LibraryItem {
