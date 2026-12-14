@@ -5,12 +5,11 @@ import { z } from "zod";
 import { DailyQuestion } from "@/components/home/DailyQuestion";
 import { FeatureGrid } from "@/components/home/FeatureGrid";
 import { ProgressSection } from "@/components/home/ProgressSection";
-import { SampleTag } from "@/components/home/SampleTag";
 import { SearchBar } from "@/components/home/SearchBar";
 import { WelcomeHeader } from "@/components/home/WelcomeHeader";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { features, filterFeatures } from "@/data/features";
-import { sampleDailyQuestion, sampleProgressStats, sampleSubjectProgress } from "@/data/sample";
+import { useLanguage } from "@/store/language-store";
 
 const searchSchema = z.object({ q: z.string().optional() });
 
@@ -42,6 +41,7 @@ function Index() {
   const { q } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [query, setQuery] = useState(q ?? "");
+  const { direction } = useLanguage();
 
   const handleSearch = (value: string) => {
     setQuery(value);
@@ -57,7 +57,7 @@ function Index() {
   const searching = query.trim().length > 0;
 
   return (
-    <div className="min-h-screen pb-28">
+    <div className="min-h-screen pb-28" dir={direction} lang={direction === "rtl" ? "ar" : "ltr"}>
       <WelcomeHeader />
 
       <main className="mx-auto max-w-3xl px-5">
@@ -75,13 +75,13 @@ function Index() {
         {searching ? null : (
           <>
             <section className="mt-8">
-              <SectionHeading title="سؤال اليوم" aside={<SampleTag label="سؤال تجريبي" />} />
-              <DailyQuestion data={sampleDailyQuestion} />
+              <SectionHeading title="سؤال اليوم" />
+              <DailyQuestion />
             </section>
 
             <section className="mt-8">
-              <SectionHeading title="تقدمك الدراسي" aside={<SampleTag />} />
-              <ProgressSection stats={sampleProgressStats} subjects={sampleSubjectProgress} />
+              <SectionHeading title="تقدمك الدراسي" />
+              <ProgressSection />
             </section>
           </>
         )}

@@ -1,20 +1,21 @@
 import type { LucideIcon } from "lucide-react";
 import { SampleTag } from "@/components/home/SampleTag";
 import { Notice } from "@/components/shared/Notice";
-import type { LibraryItem } from "@/data/sample";
+import type { LibraryItem, LessonContent } from "@/data/sample";
 
 interface LibraryListProps {
   items: LibraryItem[];
   icon: LucideIcon;
   /** What is missing, e.g. why the items cannot be opened yet. */
   notice: string;
+  onLessonClick?: (lesson: LibraryItem) => void;
 }
 
 /** Preview of a content library. Items are examples and cannot be opened until content exists. */
-export function LibraryList({ items, icon: Icon, notice }: LibraryListProps) {
+export function LibraryList({ items, icon: Icon, notice, onLessonClick }: LibraryListProps) {
   return (
     <div className="space-y-3">
-      <Notice tone="backend">{notice}</Notice>
+      {notice && <Notice tone="backend">{notice}</Notice>}
       <ul className="space-y-2">
         {items.map((item) => (
           <li
@@ -31,6 +32,22 @@ export function LibraryList({ items, icon: Icon, notice }: LibraryListProps) {
               </p>
             </div>
             <SampleTag label="مثال" />
+            {onLessonClick && (
+              <div className="mt-2 flex gap-2">
+                <button
+                  className="flex-1 rounded-xl border bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-soft"
+                  onClick={() => onLessonClick(item)}
+                >
+اشرح لي بالمساعد الذكي
+                </button>
+                <button
+                  className="flex-1 rounded-xl border bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-soft"
+                  onClick={() => alert("Download PDF summary")}
+                >
+تحميل ملخص الدرس PDF
+                </button>
+              </div>
+            )}
           </li>
         ))}
       </ul>

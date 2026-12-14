@@ -13,7 +13,10 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { BottomNav } from "../components/layout/BottomNav";
+import { InstallPrompt } from "../components/layout/InstallPrompt";
 import { AppStoreProvider } from "../store/app-store";
+import { LanguageProvider } from "../store/language-store";
+import { registerPwa } from "../lib/pwa";
 
 function NotFoundComponent() {
   return (
@@ -47,9 +50,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          تعذّر تحميل الصفحة
-        </h1>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">تعذّر تحميل الصفحة</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           حدث خطأ من جهتنا. حاول مرة أخرى أو عد إلى الصفحة الرئيسية.
         </p>
@@ -84,10 +85,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "MyGrade — رفيقك الدراسي" },
-      { name: "description", content: "MyGrade تطبيق تعليمي للتلاميذ المغاربة من الابتدائي إلى الثانية باكالوريا." },
+      {
+        name: "description",
+        content: "MyGrade تطبيق تعليمي للتلاميذ المغاربة من الابتدائي إلى الثانية باكالوريا.",
+      },
       { name: "author", content: "MyGrade" },
       { property: "og:title", content: "MyGrade — رفيقك الدراسي" },
-      { property: "og:description", content: "MyGrade تطبيق تعليمي للتلاميذ المغاربة من الابتدائي إلى الثانية باكالوريا." },
+      {
+        property: "og:description",
+        content: "MyGrade تطبيق تعليمي للتلاميذ المغاربة من الابتدائي إلى الثانية باكالوريا.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -97,6 +104,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { name: "theme-color", content: "#5b21b6" },
+      { name: "mobile-web-app-capable", content: "yes" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -128,12 +138,20 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
+  // PWA: register the network-first service worker (production only, see lib/pwa.ts).
+  useEffect(() => {
+    registerPwa();
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AppStoreProvider>
-        <Outlet />
-        <BottomNav />
+        <LanguageProvider>
+          <Outlet />
+          <InstallPrompt />
+          <BottomNav />
+        </LanguageProvider>
       </AppStoreProvider>
     </QueryClientProvider>
   );

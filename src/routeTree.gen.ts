@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as GradesRouteImport } from './routes/grades'
+import { Route as ProRouteImport } from './routes/pro'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as RewardsRouteImport } from './routes/rewards'
 import { Route as StudyRouteImport } from './routes/study'
 
 const IndexRoute = IndexRouteImport.update({
@@ -36,9 +38,19 @@ const GradesRoute = GradesRouteImport.update({
   path: '/grades',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProRoute = ProRouteImport.update({
+  id: '/pro',
+  path: '/pro',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RewardsRoute = RewardsRouteImport.update({
+  id: '/rewards',
+  path: '/rewards',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudyRoute = StudyRouteImport.update({
@@ -52,7 +64,9 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/assistant': typeof AssistantRoute
   '/grades': typeof GradesRoute
+  '/pro': typeof ProRoute
   '/profile': typeof ProfileRoute
+  '/rewards': typeof RewardsRoute
   '/study': typeof StudyRoute
 }
 export interface FileRoutesByTo {
@@ -60,7 +74,9 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/assistant': typeof AssistantRoute
   '/grades': typeof GradesRoute
+  '/pro': typeof ProRoute
   '/profile': typeof ProfileRoute
+  '/rewards': typeof RewardsRoute
   '/study': typeof StudyRoute
 }
 export interface FileRoutesById {
@@ -69,21 +85,41 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/assistant': typeof AssistantRoute
   '/grades': typeof GradesRoute
+  '/pro': typeof ProRoute
   '/profile': typeof ProfileRoute
+  '/rewards': typeof RewardsRoute
   '/study': typeof StudyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/assistant' | '/grades' | '/profile' | '/study'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/assistant'
+    | '/grades'
+    | '/pro'
+    | '/profile'
+    | '/rewards'
+    | '/study'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/assistant' | '/grades' | '/profile' | '/study'
+  to:
+    | '/'
+    | '/admin'
+    | '/assistant'
+    | '/grades'
+    | '/pro'
+    | '/profile'
+    | '/rewards'
+    | '/study'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/assistant'
     | '/grades'
+    | '/pro'
     | '/profile'
+    | '/rewards'
     | '/study'
   fileRoutesById: FileRoutesById
 }
@@ -92,7 +128,9 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AssistantRoute: typeof AssistantRoute
   GradesRoute: typeof GradesRoute
+  ProRoute: typeof ProRoute
   ProfileRoute: typeof ProfileRoute
+  RewardsRoute: typeof RewardsRoute
   StudyRoute: typeof StudyRoute
 }
 
@@ -126,11 +164,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GradesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pro': {
+      id: '/pro'
+      path: '/pro'
+      fullPath: '/pro'
+      preLoaderRoute: typeof ProRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rewards': {
+      id: '/rewards'
+      path: '/rewards'
+      fullPath: '/rewards'
+      preLoaderRoute: typeof RewardsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/study': {
@@ -148,7 +200,9 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AssistantRoute: AssistantRoute,
   GradesRoute: GradesRoute,
+  ProRoute: ProRoute,
   ProfileRoute: ProfileRoute,
+  RewardsRoute: RewardsRoute,
   StudyRoute: StudyRoute,
 }
 export const routeTree = rootRouteImport

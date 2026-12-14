@@ -2,9 +2,11 @@ import {
   BookOpen,
   Calculator,
   CalendarDays,
+  Crown,
   FileText,
   NotebookPen,
   Sparkles,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 import type { NavPath } from "./navigation";
@@ -87,6 +89,24 @@ export const features: Feature[] = [
     to: "/study",
     status: "backend",
     keywords: ["ملاحظات", "دفتر", "تدوين", "notes"],
+  },
+  {
+    id: "rewards-leaderboard",
+    title: "لوحة الشرف والمكافآت",
+    description: "اجمع نقاط الخبرة، تصدر زملاءك واستبدل النقاط بأيام Pro.",
+    icon: Trophy,
+    to: "/rewards",
+    status: "ready",
+    keywords: ["نقاط", "شرف", "متصدرون", "دعوة", "pro", "xp", "مكافآت"],
+  },
+  {
+    id: "pro-plans",
+    title: "MyGrade Pro والباقات",
+    description: "أسبوع الامتحان، الشهرية، الدورة والسنة الدراسية — مع تخفيضات العطل والدفع بالتعبئة المغربية.",
+    icon: Crown,
+    to: "/pro",
+    status: "backend",
+    keywords: ["pro", "باقة", "اشتراك", "تعبئة", "دفع", "سعر", "تخفيض", "plan"],
   },
 ];
 

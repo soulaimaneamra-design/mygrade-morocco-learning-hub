@@ -1,6 +1,11 @@
+import { Link } from "@tanstack/react-router";
+import { Sparkles } from "lucide-react";
 import { Logo } from "@/components/shared/Logo";
+import { ProBadge } from "@/components/rewards/ProBadge";
+import { useAppStore } from "@/store/app-store";
 
 export function WelcomeHeader() {
+  const { gamification, isPro } = useAppStore();
   return (
     <header className="bg-hero rounded-b-[2rem] px-5 pt-6 pb-16 text-hero-foreground">
       <div className="mx-auto max-w-3xl">
@@ -9,6 +14,15 @@ export function WelcomeHeader() {
         <p className="mt-2 max-w-md text-sm leading-relaxed text-hero-foreground/85">
           رفيقك الدراسي من الابتدائي إلى الثانية باكالوريا: نقطك، دروسك وامتحاناتك في مكان واحد.
         </p>
+        <Link
+          to="/rewards"
+          className="mt-4 inline-flex items-center gap-2 rounded-full bg-hero-foreground/15 px-3 py-1.5 text-sm font-medium ring-1 ring-hero-foreground/25 outline-hidden focus-visible:ring-3 focus-visible:ring-hero-foreground/60"
+          aria-label={`رصيد نقاط الخبرة: ${gamification.xp} نقطة. عرض لوحة الشرف`}
+        >
+          <Sparkles className="size-4" aria-hidden />
+          <span dir="ltr">{gamification.xp.toLocaleString("en-US")} XP</span>
+          {isPro ? <ProBadge /> : null}
+        </Link>
       </div>
     </header>
   );

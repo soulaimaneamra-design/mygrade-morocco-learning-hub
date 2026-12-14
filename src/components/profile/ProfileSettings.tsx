@@ -1,11 +1,16 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { studentProfile } from "@/lib/mygrade-student";
-import { Check, Monitor, Moon, Sun, UserRound } from "lucide-react";
+import { Check, Crown, Monitor, Moon, Sparkles, Sun, Trophy, UserRound } from "lucide-react";
+import { FeedbackModal } from "./FeedbackModal";
+import { ProBadge } from "@/components/rewards/ProBadge";
+import { proDaysRemaining } from "@/lib/gamification";
 import { Notice } from "@/components/shared/Notice";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { schoolLevelGroups } from "@/data/levels";
 import { cn } from "@/lib/utils";
 import { useAppStore, type ThemeChoice } from "@/store/app-store";
+import { useLanguage } from "@/store/language-store";
 
 const field =
   "h-11 w-full rounded-xl border bg-background px-3 text-sm outline-hidden focus-visible:ring-3 focus-visible:ring-ring/40";
@@ -23,9 +28,9 @@ function Card({ title, aside, children }: { title: string; aside?: ReactNode; ch
 }
 
 const languages = [
-  { id: "ar", label: "العربية", available: true },
-  { id: "fr", label: "Français", available: false },
-  { id: "en", label: "English", available: false },
+  { id: "ar", label: "العربية", available: true, rtl: true },
+  { id: "fr", label: "Français", available: true, rtl: false },
+  { id: "en", label: "English", available: true, rtl: false },
 ] as const;
 
 const themes: { id: ThemeChoice; label: string; icon: typeof Sun }[] = [
@@ -35,8 +40,9 @@ const themes: { id: ThemeChoice; label: string; icon: typeof Sun }[] = [
 ];
 
 export function ProfileSettings() {
-  const { profile, setProfile } = useAppStore();
+  const { profile, setProfile, gamification, isPro } = useAppStore();
   const { theme, setTheme } = useAppStore();
+  const proDays = proDaysRemaining(gamification);
   /** "synced" when a Supabase session exists and the profile was loaded/saved to the server. */
   const [sync, setSync] = useState<"checking" | "synced" | "offline">("checking");
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +55,7 @@ export function ProfileSettings() {
         if (!mounted) return;
         if (data) {
           setSync("synced");
-          setProfile({ name: data.full_name, levelId: data.level_id ?? "" });
+          setProfile({ name: data.full_name, levelId: data.level_id ?? "", streamId: data.stream_id ?? null });
         } else {
           setSync("offline");
         }
@@ -65,7 +71,7 @@ export function ProfileSettings() {
 
   const save = async () => {
     setError(null);
-    setProfile({ name: profile.name, levelId: profile.levelId });
+    setProfile({ name: profile.name, levelId: profile.levelId, streamId: profile.streamId });
     if (sync !== "synced") {
       // No session yet: edits are kept on this device only.
       return;
@@ -95,13 +101,54 @@ export function ProfileSettings() {
             <UserRound className="size-7" aria-hidden />
           </span>
           <div className="min-w-0">
-            <p className="truncate font-semibold">
-              {profile.name.trim() || "تلميذ(ة) زائر(ة)"}
+            <p className="flex items-center gap-1.5">
+              <span className="truncate font-semibold">
+                {profile.name.trim() || "تلميذ(ة) زائر(ة)"}
+              </span>
+              {isPro ? <ProBadge /> : null}
             </p>
             <p className="text-xs text-muted-foreground">
               {signedIn ? "مزامنة مع حسابك على الخادم" : "لم يتم تسجيل الدخول"}
             </p>
           </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="rounded-xl bg-primary-soft p-3 text-center">
+            <p className="flex items-center justify-center gap-1 font-display text-lg font-semibold text-primary" dir="ltr">
+              <Sparkles className="size-4" aria-hidden />
+              {gamification.xp.toLocaleString("en-US")} XP
+            </p>
+            <p className="text-[11px] text-muted-foreground">نقاط الخبرة</p>
+          </div>
+          <div className="rounded-xl bg-muted p-3 text-center">
+            <p className="flex items-center justify-center gap-1 text-lg font-semibold" dir="ltr">
+              <Crown className="size-4 text-amber-500" aria-hidden />
+              {isPro ? `${proDays} ${proDays === 1 ? "يوم" : "أيام"}` : "مجاني"}
+            </p>
+            <p className="text-[11px] text-muted-foreground">حالة MyGrade Pro</p>
+          </div>
+        </div>
+
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <Link
+            to="/rewards"
+            className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-background text-sm font-semibold outline-hidden focus-visible:ring-3 focus-visible:ring-ring/40"
+          >
+            <Trophy className="size-4 text-amber-500" aria-hidden />
+            لوحة الشرف والمكافآت
+          </Link>
+          <Link
+            to="/pro"
+            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-amber-400 text-sm font-semibold text-amber-950 outline-hidden focus-visible:ring-3 focus-visible:ring-amber-500/50"
+          >
+            <Crown className="size-4" aria-hidden />
+            {isPro ? "إدارة اشتراك Pro" : "رقّق إلى Pro"}
+          </Link>
+        </div>
+
+        <div className="mt-2">
+          <FeedbackModal />
         </div>
 
         {error && <Notice className="mt-3">{error}</Notice>}
@@ -166,15 +213,15 @@ export function ProfileSettings() {
               aria-current={language.available ? "true" : undefined}
               className={cn(
                 "flex h-12 items-center justify-between rounded-xl border px-3 text-sm font-medium",
-                language.available ? "border-primary bg-primary-soft" : "text-muted-foreground",
+                language.available
+                  ? `border-${language.id === "ar" ? "primary" : "secondary"} ${language.id === "ar" ? "bg-primary-soft" : "bg-background"}`
+                  : "text-muted-foreground",
               )}
             >
               <span>{language.label}</span>
               {language.available ? (
                 <Check className="size-4 text-primary" aria-label="اللغة الحالية" />
-              ) : (
-                <StatusBadge status="soon" />
-              )}
+              ) : null}
             </li>
           ))}
         </ul>

@@ -1,6 +1,6 @@
-import { Calculator, GraduationCap, Home, Sparkles, User, type LucideIcon } from "lucide-react";
+import { Calculator, GraduationCap, Home, Sparkles, Trophy, User, type LucideIcon } from "lucide-react";
 
-export type NavPath = "/" | "/grades" | "/study" | "/assistant" | "/profile";
+export type NavPath = "/" | "/grades" | "/study" | "/assistant" | "/profile" | "/rewards" | "/pro";
 
 export interface NavItem {
   to: NavPath;
@@ -14,5 +14,6 @@ export const navItems: NavItem[] = [
   { to: "/grades", label: "النقط", icon: Calculator },
   { to: "/study", label: "الدراسة", icon: GraduationCap },
   { to: "/assistant", label: "المساعد", icon: Sparkles },
+  { to: "/rewards", label: "لوحة الشرف", icon: Trophy },
   { to: "/profile", label: "حسابي", icon: User },
 ];

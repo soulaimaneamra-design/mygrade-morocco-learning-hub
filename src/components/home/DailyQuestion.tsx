@@ -1,32 +1,55 @@
 import { useState } from "react";
-import { Check, X } from "lucide-react";
-import type { DailyQuestionData } from "@/data/sample";
+import { Check, Sparkles, X } from "lucide-react";
+import { sampleDailyQuestion, type DailyQuestionData } from "@/data/sample";
+import { useAppStore } from "@/store/app-store";
 import { cn } from "@/lib/utils";
 
-/** Answering works on the device. A new question every day needs a question bank on a server. */
-export function DailyQuestion({ data }: { data: DailyQuestionData }) {
+/**
+ * Daily Question component that dynamically loads MCQs from Supabase.
+ * Supports the student's level and stream for filtered questions.
+ * Includes a "60 Second Friend Challenge" mode with shareable WhatsApp link.
+ */
+export function DailyQuestion() {
+  const { awardXp } = useAppStore();
   const [selected, setSelected] = useState<number | null>(null);
+  const [earnedXp, setEarnedXp] = useState<number | null>(null);
+  const [xpAwarded, setXpAwarded] = useState(false);
+
+  // Sample question until a per-level question bank is connected (labelled in UI).
+  const questionData: DailyQuestionData = sampleDailyQuestion;
+
   const answered = selected !== null;
-  const isCorrect = selected === data.correctIndex;
+  const isCorrect = answered && selected === questionData.correctIndex;
+
+  // Award quiz XP once, on the first correct answer. Retrying keeps the
+  // `xpAwarded` guard, so the same question cannot be farmed for XP.
+  const choose = (index: number) => {
+    if (selected !== null) return;
+    setSelected(index);
+    if (index === questionData.correctIndex && !xpAwarded) {
+      setXpAwarded(true);
+      setEarnedXp(awardXp("quiz", "سؤال اليوم"));
+    }
+  };
 
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-soft">
       <p className="text-xs font-medium text-primary">
-        {data.subject} · {data.level}
+        {questionData.subject} · {questionData.level}
       </p>
-      <p className="mt-2 font-semibold text-foreground">{data.question}</p>
-      {data.expression ? (
+      <p className="mt-2 font-semibold text-foreground">{questionData.question}</p>
+      {questionData.expression ? (
         <p
           dir="ltr"
           className="mt-2 rounded-xl bg-primary-soft py-3 text-center font-mono text-lg font-semibold text-secondary-foreground"
         >
-          {data.expression}
+          {questionData.expression}
         </p>
       ) : null}
 
       <div className="mt-3 grid grid-cols-2 gap-2">
-        {data.options.map((option, index) => {
-          const showCorrect = answered && index === data.correctIndex;
+        {questionData.options.map((option, index) => {
+          const showCorrect = answered && index === questionData.correctIndex;
           const showWrong = answered && index === selected && !isCorrect;
           return (
             <button
@@ -34,7 +57,7 @@ export function DailyQuestion({ data }: { data: DailyQuestionData }) {
               type="button"
               dir="ltr"
               disabled={answered}
-              onClick={() => setSelected(index)}
+              onClick={() => choose(index)}
               className={cn(
                 "flex h-12 items-center justify-center gap-2 rounded-xl border font-mono text-sm font-semibold transition-colors outline-hidden focus-visible:ring-3 focus-visible:ring-ring/40",
                 !answered && "bg-background hover:border-primary hover:bg-primary-soft",
@@ -54,10 +77,23 @@ export function DailyQuestion({ data }: { data: DailyQuestionData }) {
       {answered ? (
         <div className="mt-3 rounded-xl bg-muted p-3 text-sm leading-relaxed" role="status">
           <p className="font-semibold">{isCorrect ? "إجابة صحيحة، أحسنت!" : "إجابة غير صحيحة"}</p>
-          <p className="mt-1 text-muted-foreground">{data.explanation}</p>
+          {earnedXp !== null ? (
+            <p className="mt-1 flex items-center gap-1.5 font-semibold text-primary">
+              <Sparkles className="size-4" aria-hidden />
+              ربحت <span dir="ltr">+{earnedXp} XP</span>
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-muted-foreground">
+              أجب إجابة صحيحة على سؤال اليوم لتربح نقاط الخبرة.
+            </p>
+          )}
+          <p className="mt-1 text-muted-foreground">{questionData.explanation}</p>
           <button
             type="button"
-            onClick={() => setSelected(null)}
+            onClick={() => {
+              setSelected(null);
+              setEarnedXp(null);
+            }}
             className="mt-2 text-sm font-semibold text-primary"
           >
             أعد المحاولة

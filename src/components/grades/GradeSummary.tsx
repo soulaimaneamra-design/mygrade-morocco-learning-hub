@@ -1,4 +1,11 @@
-import { mentionFor, overallAverage, parseCoefficient, subjectAverage, type Subject } from "@/lib/grades";
+import {
+  mentionFor,
+  overallAverage,
+  parseCoefficient,
+  subjectAverage,
+  type Subject,
+} from "@/lib/grades";
+import { ShareGradeStory } from "./ShareGradeStory";
 
 export function GradeSummary({ subjects }: { subjects: Subject[] }) {
   const average = overallAverage(subjects);
@@ -19,6 +26,7 @@ export function GradeSummary({ subjects }: { subjects: Subject[] }) {
       <p className="mt-1 text-xs text-muted-foreground">
         محسوب على {counted} من {subjects.length} مواد
       </p>
+      <ShareGradeStory />
     </div>
   );
 }

@@ -7,7 +7,7 @@ export function BottomNav() {
       aria-label="التنقل الرئيسي"
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-lift backdrop-blur-md"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-5">
+      <ul className="mx-auto grid max-w-md grid-cols-6">
         {navItems.map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <Link

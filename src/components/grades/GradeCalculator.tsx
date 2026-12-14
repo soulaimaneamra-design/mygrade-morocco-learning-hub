@@ -1,4 +1,5 @@
 import { Plus, RotateCcw } from "lucide-react";
+import { starterSubjects } from "@/data/sample";
 import { Notice } from "@/components/shared/Notice";
 import { useAppStore } from "@/store/app-store";
 import { GradeSummary } from "./GradeSummary";
