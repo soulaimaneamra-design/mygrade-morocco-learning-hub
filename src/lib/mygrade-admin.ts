@@ -35,6 +35,10 @@ import {
 } from "@/lib/admin-dashboard";
 import { parseProSettings, type ProPlan } from "@/lib/pro-plans";
 
+// Re-export types for consumers
+export type { ContentKind };
+
+
 const db = supabase as any;
 
 export async function currentAdminId(): Promise<string | null> {
@@ -491,7 +495,92 @@ export async function deleteContent(kind: ContentKind, id: string): Promise<void
 }
 
 /* ------------------------------------------------------------------ */
-/* Feedback                                                            */
+/* Calendar                                                               */
+/* ------------------------------------------------------------------ */
+
+export async function saveCalendarEvent(form: import("@/lib/admin-dashboard").CalendarEventInput, editingId?: string): Promise<void> {
+  const payload: Record<string, unknown> = {
+    name: form.title,
+    start: form.startDate,
+    end: form.endDate ?? form.startDate,
+    discountPercent: form.type === "holiday" ? 20 : null,
+    isHoliday: form.type === "holiday",
+    kind: form.type,
+  };
+  if (editingId !== undefined) {
+    return updateCalendarEvent(editingId, payload);
+  }
+  return createCalendarEvent(payload);
+}
+
+/* ------------------------------------------------------------------ */
+/* Content (lessons / exams / questions)                               */
+/* ------------------------------------------------------------------ */
+
+export async function fetchContentForLevel(levelId: string, kind: ContentKind): Promise<ContentRow[]> {
+  const { data, error } = await db.from(kind).select("*").order("position", { ascending: true });
+  if (error) throw new Error(errMsg(error));
+  const rows = ((data ?? []) as RawRow[])
+    .map(parseContentRow)
+    .filter((r): r is ContentRow => r !== null);
+  return rows.filter((r) => r.levelId === levelId);
+}
+
+export async function saveLesson(values: { subject: string; topic: string; body: string }, editingId?: string): Promise<void> {
+  const payload: ContentFormValues = {
+    title: values.topic,
+    subject: values.subject,
+    detail: values.body,
+    description: values.body,
+    position: 0,
+    isPublished: true,
+  };
+  if (editingId !== undefined) {
+    return updateContent("lessons", editingId, payload);
+  }
+  return createContent("lessons", payload);
+}
+
+export async function saveExam(values: { subject: string; title: string; body: string }, editingId?: string): Promise<void> {
+  const payload: ContentFormValues = {
+    title: values.title,
+    subject: values.subject,
+    detail: values.body,
+    description: values.body,
+    position: 0,
+    isPublished: true,
+  };
+  if (editingId !== undefined) {
+    return updateContent("exams", editingId, payload);
+  }
+  return createContent("exams", payload);
+}
+
+export async function saveQuestion(values: ContentQuestionInput, editingId?: string): Promise<void> {
+  const payload: ContentFormValues = {
+    title: values.text,
+    subject: values.options?.[0] ? values.options[0] : "",
+    detail: values.explanation,
+    description: values.explanation,
+    question: values.text,
+    options: values.options,
+    correctIndex: values.answerIndex,
+    explanation: values.explanation,
+    position: 0,
+    isPublished: true,
+  };
+  if (editingId !== undefined) {
+    return updateContent("questions", editingId, payload);
+  }
+  return createContent("questions", payload);
+}
+
+export async function deleteContentRow(kind: ContentKind, id: string): Promise<void> {
+  return deleteContent(kind, id);
+}
+
+/* ------------------------------------------------------------------ */
+/* Feedback                                                               */
 /* ------------------------------------------------------------------ */
 
 export async function fetchFeedback(): Promise<FeedbackRow[]> {

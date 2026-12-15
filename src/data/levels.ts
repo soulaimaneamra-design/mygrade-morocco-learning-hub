@@ -227,3 +227,29 @@ export function streamLabel(streamId: string | null): string {
   if (!streamId) return "غير محددة";
   return curriculumStreams.find((s) => s.id === streamId)?.label ?? streamId;
 }
+
+/* ------------------------------------------------------------------ */
+/* SAMPLE_LEVELS — level choices for the admin Content tab              */
+/* ------------------------------------------------------------------ */
+
+export interface SampleSubject {
+  id: string;
+  nameAr: string;
+}
+
+export interface SampleLevel {
+  id: string;
+  nameAr: string;
+  subjects: SampleSubject[];
+}
+
+/** Sample levels with the subjects available for each level (derived from curriculumSubjects). */
+export const SAMPLE_LEVELS: SampleLevel[] = schoolLevelGroups.flatMap((group) =>
+  group.levels.map((level) => ({
+    id: level.id,
+    nameAr: level.label,
+    subjects: curriculumSubjects
+      .filter((s) => s.levelIds.includes(level.id))
+      .map((s) => ({ id: s.id, nameAr: s.name })),
+  })),
+);

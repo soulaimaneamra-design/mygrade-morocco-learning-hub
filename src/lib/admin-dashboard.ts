@@ -15,6 +15,24 @@ import {
 
 export type RawRow = Record<string, unknown>;
 
+/** Form model used on the calendar event page (title / description / type / dates / allDay). */
+export interface CalendarEventInput {
+  title: string;
+  description: string;
+  type: "holiday" | "exam" | "other";
+  startDate: string;
+  endDate: string;
+  allDay: boolean;
+}
+
+/** Form model for daily questions. */
+export interface ContentQuestionInput {
+  text: string;
+  options: string[];
+  answerIndex: number;
+  explanation: string;
+}
+
 export function rowStr(row: RawRow, ...keys: string[]): string {
   for (const key of keys) {
     const v = row[key];

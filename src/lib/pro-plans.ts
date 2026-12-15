@@ -391,3 +391,28 @@ export function normalizeActivationCode(raw: string): string {
 export function isActivationCodeFormat(raw: string): boolean {
   return /^[A-Z0-9]{6,32}$/.test(normalizeActivationCode(raw));
 }
+
+/* ------------------------------------------------------------------ */
+/* Admin plan catalog (built from live settings when available)        */
+/* ------------------------------------------------------------------ */
+
+import type { AdminSettings } from "@/lib/admin-dashboard";
+
+/**
+ * Build the plan catalog shown in the admin console (and passed to the
+ * pricing/subscription tabs). Plan overrides come from `settings.proPrices`;
+ * unknown plans and defaults are kept.
+ */
+export function buildProPlansCatalog(settings: AdminSettings | null, now: Date = new Date()): ProPlan[] {
+  void now;
+  const overrides = settings?.proPrices ?? {};
+  return DEFAULT_PRO_PLANS.map((plan) => {
+    const override = overrides[plan.id];
+    if (!override) return plan;
+    return {
+      ...plan,
+      priceMad: Number.isFinite(override.price) && override.price > 0 ? override.price : plan.priceMad,
+      days: Number.isFinite(override.days) && override.days > 0 ? Math.trunc(override.days) : plan.days,
+    };
+  });
+}

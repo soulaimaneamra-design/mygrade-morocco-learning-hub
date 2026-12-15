@@ -5,7 +5,9 @@
 -- (app_settings/calendar_events/pro_requests/activation_codes/feedback).
 -- Rule applied throughout: CREATE TABLE IF NOT EXISTS is a no-op on a table that
 -- already exists, so EVERY column referenced later (index/constraint/trigger/
+-- policy/functi-- policy/function/grant/UPDATE) is first guaranteed by ADD COLUMN IF NOT EXISTS.
 -- policy/function/grant/UPDATE) is first guaranteed by ADD COLUMN IF NOT EXISTS.
+on/grant/UPDATE) is first guaranteed by ADD COLUMN IF NOT EXISTS.
 -- No table or row is dropped or deleted; nullable guards + NULL-only backfills
 -- keep pre-existing rows valid.
 
