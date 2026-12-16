@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as GradesRouteImport } from './routes/grades'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProRouteImport } from './routes/pro'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RewardsRouteImport } from './routes/rewards'
@@ -36,6 +37,11 @@ const AssistantRoute = AssistantRouteImport.update({
 const GradesRoute = GradesRouteImport.update({
   id: '/grades',
   path: '/grades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProRoute = ProRouteImport.update({
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/assistant': typeof AssistantRoute
   '/grades': typeof GradesRoute
+  '/login': typeof LoginRoute
   '/pro': typeof ProRoute
   '/profile': typeof ProfileRoute
   '/rewards': typeof RewardsRoute
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/assistant': typeof AssistantRoute
   '/grades': typeof GradesRoute
+  '/login': typeof LoginRoute
   '/pro': typeof ProRoute
   '/profile': typeof ProfileRoute
   '/rewards': typeof RewardsRoute
@@ -85,6 +93,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/assistant': typeof AssistantRoute
   '/grades': typeof GradesRoute
+  '/login': typeof LoginRoute
   '/pro': typeof ProRoute
   '/profile': typeof ProfileRoute
   '/rewards': typeof RewardsRoute
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/assistant'
     | '/grades'
+    | '/login'
     | '/pro'
     | '/profile'
     | '/rewards'
@@ -107,6 +117,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/assistant'
     | '/grades'
+    | '/login'
     | '/pro'
     | '/profile'
     | '/rewards'
@@ -117,6 +128,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/assistant'
     | '/grades'
+    | '/login'
     | '/pro'
     | '/profile'
     | '/rewards'
@@ -128,6 +140,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AssistantRoute: typeof AssistantRoute
   GradesRoute: typeof GradesRoute
+  LoginRoute: typeof LoginRoute
   ProRoute: typeof ProRoute
   ProfileRoute: typeof ProfileRoute
   RewardsRoute: typeof RewardsRoute
@@ -162,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/grades'
       fullPath: '/grades'
       preLoaderRoute: typeof GradesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pro': {
@@ -200,6 +220,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AssistantRoute: AssistantRoute,
   GradesRoute: GradesRoute,
+  LoginRoute: LoginRoute,
   ProRoute: ProRoute,
   ProfileRoute: ProfileRoute,
   RewardsRoute: RewardsRoute,
