@@ -7,14 +7,17 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 
+import { translations } from "@/i18n/translations";
+
 export type Language = "ar" | "fr" | "en";
 
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   direction: "rtl" | "ltr";
-  dir: string; // Value for document.documentElement.dir
-  lang: string; // Value for document.documentElement.lang
+  dir: string;
+  lang: string;
+  t: (key: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | null>(null);
@@ -23,23 +26,17 @@ const LanguageContext = createContext<LanguageContextType | null>(null);
  * Translates a key using the translations dictionary.
  * Falls back to the key itself if not found.
  */
-function t(key: string, lang: Language): string {
+function translate(key: string, lang: Language): string {
   const keys = key.split(".");
-  let dict: any = translations;
+  let dict: unknown = translations;
+  
+  dict = (dict as Record<Language, unknown>)[lang];
+  if (!dict || typeof dict !== "object") return key;
   
   for (const k of keys) {
-    if (dict[k] === undefined) return key;
-    dict = dict[k];
-  }
-  
-  // If the translated value exists and is different from the key, use it
-  if (dict !== key && typeof dict !== "string" && dict !== undefined) {
-    // Handle nested objects - return the deepest string found
-    let value: any = dict;
-    while (typeof value === "object" && value !== null) {
-      // This shouldn't happen if the structure is correct, but just in case
-    }
-    return typeof dict === "string" ? dict : key;
+    const current = dict as Record<string, unknown>;
+    if (current[k] === undefined) return key;
+    dict = current[k];
   }
   
   return typeof dict === "string" ? dict : key;
@@ -49,7 +46,7 @@ function t(key: string, lang: Language): string {
  * Gets the translated string for the given key and language.
  */
 function useTranslation(key: string, lang: Language): string {
-  return t(key, lang);
+  return translate(key, lang);
 }
 
 /**
@@ -99,6 +96,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     direction,
     dir,
     lang: language,
+    t: (key: string) => translate(key, language),
   };
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

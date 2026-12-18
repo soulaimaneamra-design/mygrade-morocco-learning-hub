@@ -12,11 +12,11 @@ export const Route = createFileRoute("/profile")({
 });
 
 function ProfilePage() {
-  const { language, setLanguage } = useLanguage();
+  const { t } = useLanguage();
 
   return (
     <div className="min-h-screen pb-28">
-      <PageHeader title="حسابي" subtitle="الحساب، المستوى، اللغة والمظهر" />
+      <PageHeader title={t("profile.title")} subtitle={t("profile.settings")} />
       <main className="mx-auto max-w-3xl px-5 pt-5">
         <ProfileSettings />
       </main>

@@ -41,7 +41,7 @@ function Index() {
   const { q } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [query, setQuery] = useState(q ?? "");
-  const { direction } = useLanguage();
+  const { direction, t } = useLanguage();
 
   const handleSearch = (value: string) => {
     setQuery(value);
@@ -67,7 +67,7 @@ function Index() {
 
         <section className="mt-7" aria-labelledby="features-title">
           <h2 id="features-title" className="mb-3 text-lg font-semibold">
-            {searching ? "نتائج البحث" : "أقسام التطبيق"}
+            {searching ? t("home.searchResults") : t("home.sections")}
           </h2>
           <FeatureGrid features={visibleFeatures} />
         </section>
@@ -75,12 +75,12 @@ function Index() {
         {searching ? null : (
           <>
             <section className="mt-8">
-              <SectionHeading title="سؤال اليوم" />
+              <SectionHeading title={t("home.dailyQuestion")} />
               <DailyQuestion />
             </section>
 
             <section className="mt-8">
-              <SectionHeading title="تقدمك الدراسي" />
+              <SectionHeading title={t("home.progress")} />
               <ProgressSection />
             </section>
           </>

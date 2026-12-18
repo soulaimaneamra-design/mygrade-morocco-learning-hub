@@ -49,7 +49,7 @@ export const features: Feature[] = [
     icon: BookOpen,
     to: "/study",
     tab: "lessons",
-    status: "backend",
+    status: "ready",
     keywords: ["درس", "دروس", "ملخصات", "lessons"],
   },
   {
@@ -59,7 +59,7 @@ export const features: Feature[] = [
     icon: FileText,
     to: "/study",
     tab: "exams",
-    status: "backend",
+    status: "ready",
     keywords: ["امتحان", "فروض", "وطني", "جهوي", "exams"],
   },
   {
@@ -68,7 +68,7 @@ export const features: Feature[] = [
     description: "اسأل واحصل على شرح مبسط.",
     icon: Sparkles,
     to: "/assistant",
-    status: "backend",
+    status: "ready",
     keywords: ["ذكاء", "اصطناعي", "شرح", "سؤال", "ai"],
   },
   {
@@ -105,7 +105,7 @@ export const features: Feature[] = [
     description: "أسبوع الامتحان، الشهرية، الدورة والسنة الدراسية — مع تخفيضات العطل والدفع بالتعبئة المغربية.",
     icon: Crown,
     to: "/pro",
-    status: "backend",
+    status: "ready",
     keywords: ["pro", "باقة", "اشتراك", "تعبئة", "دفع", "سعر", "تخفيض", "plan"],
   },
 ];

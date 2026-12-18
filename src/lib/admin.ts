@@ -1,3 +1,4 @@
+import type { Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -25,40 +26,84 @@ export function useCurrentUser(): {
   email: string | null;
   profile: { is_admin?: boolean | null } | null;
   loading: boolean;
+  error: Error | null;
 } {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<{ id: string | null } | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [profile, setProfile] = useState<{ is_admin?: boolean | null } | null>(null);
+  const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+
+    const applySession = async (session: Session | null) => {
+      if (cancelled) return;
       try {
-        const session = await supabase.auth.getSession();
-        if (cancelled || !session) {
-          setLoading(false);
-          return;
-        }
-        setUser(session.user ? { id: session.user.id } : null);
-        setEmail(session.user ? session.user.email ?? null : null);
-        if (session.user) {
-          const { data: prof } = await (supabase as any)
+        if (session?.user) {
+          const userEmail = session.user.email?.trim().toLowerCase() ?? null;
+          setUser({ id: session.user.id });
+          setEmail(userEmail);
+          
+          const { data: prof, error: profError } = await supabase
             .from("profiles")
             .select("id, is_admin")
             .eq("id", session.user.id)
             .maybeSingle();
-          if (!cancelled) setProfile(prof ?? null);
+
+          if (cancelled) return;
+          if (profError) {
+            setError(profError);
+            setProfile(null);
+          } else {
+            setError(null);
+            setProfile(prof ?? null);
+          }
+        } else {
+          setUser(null);
+          setEmail(null);
+          setProfile(null);
+          setError(null);
         }
-      } catch {
-        // ignore — stay signed out
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err : new Error(String(err)));
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-      if (!cancelled) setLoading(false);
+    };
+
+    (async () => {
+      try {
+        const { data, error: sessionError } = await supabase.auth.getSession();
+        if (cancelled) return;
+        if (sessionError) {
+          setError(sessionError);
+          setLoading(false);
+          return;
+        }
+        await applySession(data.session ?? null);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err : new Error(String(err)));
+          setLoading(false);
+        }
+      }
     })();
+
+    const {
+      data: authListener,
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") return;
+      applySession(session);
+    });
+
     return () => {
       cancelled = true;
+      authListener.subscription.unsubscribe();
     };
   }, []);
 
-  return { user, email, profile, loading };
+  return { user, email, profile, loading, error };
 }

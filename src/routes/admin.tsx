@@ -20,6 +20,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { ADMIN_EMAIL, isAuthorizedAdmin } from "@/lib/admin";
 import {
   AlertTriangle,
   BookOpen,
@@ -33,7 +34,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { isAdminEmail, useCurrentUser } from "@/lib/admin";
+import { useCurrentUser } from "@/lib/admin";
 import type { AdminSettings } from "@/lib/admin-dashboard";
 import { buildProPlansCatalog } from "@/lib/pro-plans";
 import { fetchAdminSettings } from "@/lib/mygrade-admin";
@@ -70,7 +71,7 @@ function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<AdminTabValue>("subscriptions");
   const [settingsOverride, setSettingsOverride] = useState<AdminSettings | null>(null);
 
-  const isAdmin = isAdminEmail(email) || profile?.is_admin === true;
+  const isAdmin = isAuthorizedAdmin({ email }, profile);
 
   /*
    * Live app_settings — drives plan prices/durations everywhere (approvals
@@ -129,9 +130,12 @@ function AdminDashboardPage() {
         <div className="rounded-2xl border bg-card p-6 text-center shadow-xs">
           <AlertTriangle className="mx-auto size-10 text-warning" aria-hidden />
           <h1 className="mt-3 text-xl font-bold">للمشرفين فقط</h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            حسابك <span dir="ltr" className="font-mono text-xs">{email}</span> ليس حساب المالك،
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            حسابك <span dir="ltr" className="font-mono text-xs">{email ?? "no session"}</span> ليس حساب المالك،
             فلا يمكنك الوصول إلى لوحة التحكم.
+          </p>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            الحساب المطلوب: <span dir="ltr" className="font-mono text-xs">{ADMIN_EMAIL}</span>
           </p>
           <Button type="button" variant="outline" onClick={logout} className="mt-5 rounded-full">
             تسجيل الخروج

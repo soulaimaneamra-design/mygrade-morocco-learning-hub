@@ -33,15 +33,16 @@ const languages = [
   { id: "en", label: "English", available: true, rtl: false },
 ] as const;
 
-const themes: { id: ThemeChoice; label: string; icon: typeof Sun }[] = [
-  { id: "light", label: "فاتح", icon: Sun },
-  { id: "dark", label: "داكن", icon: Moon },
-  { id: "system", label: "تلقائي", icon: Monitor },
+const themes: { id: ThemeChoice; icon: typeof Sun }[] = [
+  { id: "light", icon: Sun },
+  { id: "dark", icon: Moon },
+  { id: "system", icon: Monitor },
 ];
 
 export function ProfileSettings() {
   const { profile, setProfile, gamification, isPro } = useAppStore();
   const { theme, setTheme } = useAppStore();
+  const { language, setLanguage, t } = useLanguage();
   const proDays = proDaysRemaining(gamification);
   /** "synced" when a Supabase session exists and the profile was loaded/saved to the server. */
   const [sync, setSync] = useState<"checking" | "synced" | "offline">("checking");
@@ -93,7 +94,7 @@ export function ProfileSettings() {
   return (
     <div className="space-y-4">
       <Card
-        title="معلومات الحساب"
+        title={t("profile.accountInfo")}
         aside={<StatusBadge status={signedIn ? "ready" : "backend"} />}
       >
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
@@ -103,12 +104,12 @@ export function ProfileSettings() {
           <div className="min-w-0">
             <p className="flex items-center gap-1.5">
               <span className="truncate font-semibold">
-                {profile.name.trim() || "تلميذ(ة) زائر(ة)"}
+                {profile.name.trim() || t("profile.guest")}
               </span>
               {isPro ? <ProBadge /> : null}
             </p>
             <p className="text-xs text-muted-foreground">
-              {signedIn ? "مزامنة مع حسابك على الخادم" : "لم يتم تسجيل الدخول"}
+              {signedIn ? t("profile.synced") : t("profile.notSignedIn")}
             </p>
           </div>
         </div>
@@ -119,14 +120,16 @@ export function ProfileSettings() {
               <Sparkles className="size-4" aria-hidden />
               {gamification.xp.toLocaleString("en-US")} XP
             </p>
-            <p className="text-[11px] text-muted-foreground">نقاط الخبرة</p>
+            <p className="text-[11px] text-muted-foreground">{t("profile.xp")}</p>
           </div>
           <div className="rounded-xl bg-muted p-3 text-center">
             <p className="flex items-center justify-center gap-1 text-lg font-semibold" dir="ltr">
               <Crown className="size-4 text-amber-500" aria-hidden />
-              {isPro ? `${proDays} ${proDays === 1 ? "يوم" : "أيام"}` : "مجاني"}
+              {isPro
+                ? `${proDays} ${language === "ar" ? (proDays === 1 ? "يوم" : "أيام") : language === "fr" ? (proDays === 1 ? "jour" : "jours") : (proDays === 1 ? "day" : "days")}`
+                : t("profile.free")}
             </p>
-            <p className="text-[11px] text-muted-foreground">حالة MyGrade Pro</p>
+            <p className="text-[11px] text-muted-foreground">{t("profile.proStatus")}</p>
           </div>
         </div>
 
@@ -136,14 +139,14 @@ export function ProfileSettings() {
             className="flex h-11 items-center justify-center gap-2 rounded-xl border bg-background text-sm font-semibold outline-hidden focus-visible:ring-3 focus-visible:ring-ring/40"
           >
             <Trophy className="size-4 text-amber-500" aria-hidden />
-            لوحة الشرف والمكافآت
+            {t("profile.rewardsLink")}
           </Link>
           <Link
             to="/pro"
             className="flex h-11 items-center justify-center gap-2 rounded-xl bg-amber-400 text-sm font-semibold text-amber-950 outline-hidden focus-visible:ring-3 focus-visible:ring-amber-500/50"
           >
             <Crown className="size-4" aria-hidden />
-            {isPro ? "إدارة اشتراك Pro" : "رقّق إلى Pro"}
+            {isPro ? t("profile.managePro") : t("profile.upgradePro")}
           </Link>
         </div>
 
@@ -154,44 +157,40 @@ export function ProfileSettings() {
         {error && <Notice className="mt-3">{error}</Notice>}
         {!signedIn && sync !== "checking" && (
           <Notice className="mt-3">
-            التعديلات تُحفظ على هذا الجهاز فقط. لتسجيل الدخول ومزامنة الاسم
-            والمستوى مع حسابك في Supabase، يُحتاج تفعيل تسجيل الدخول (قيد
-            التطوير).
+            {t("profile.offlineNote")}
           </Notice>
         )}
 
         <label className="mt-4 block">
-          <span className="mb-1 block text-[11px] text-muted-foreground">الاسم</span>
+          <span className="mb-1 block text-[11px] text-muted-foreground">{t("profile.name")}</span>
           <input
             value={profile.name}
             onChange={(e) =>
               setProfile((prev) => ({ ...prev, name: e.target.value }))
             }
-            placeholder="اكتب اسمك"
+            placeholder={t("profile.namePlaceholder")}
             maxLength={40}
             className={field}
           />
         </label>
         <button type="button" onClick={save} className="mt-3 h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground">
-          حفظ التغييرات
+          {t("profile.saveChanges")}
         </button>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          الاسم والمستوى (حتى 40 حرفاً) يُخزّنان في ملفك الشخصي في جدول
-          <code className="font-mono text-[11px]">profiles</code> عند تسجيل
-          الدخول.
+          {t("profile.profileStorageNote")}
         </p>
       </Card>
 
-      <Card title="المستوى الدراسي">
+      <Card title={t("profile.level")}>
         <label className="block">
-          <span className="mb-1 block text-[11px] text-muted-foreground">اختر مستواك</span>
+          <span className="mb-1 block text-[11px] text-muted-foreground">{t("profile.selectLevel")}</span>
           <select
             value={profile.levelId}
             onChange={(e) => setProfile((prev) => ({ ...prev, levelId: e.target.value }))}
-            aria-label="المستوى الدراسي"
+            aria-label={t("profile.level")}
             className={field}
           >
-            <option value="">لم يُحدَّد</option>
+            <option value="">{t("profile.unspecified")}</option>
             {schoolLevelGroups.map((group) => (
               <optgroup key={group.label} label={group.label}>
                 {group.levels.map((level) => (
@@ -205,31 +204,34 @@ export function ProfileSettings() {
         </label>
       </Card>
 
-      <Card title="لغة التطبيق">
+      <Card title={t("profile.appLanguage")}>
         <ul className="space-y-2">
-          {languages.map((language) => (
-            <li
-              key={language.id}
-              aria-current={language.available ? "true" : undefined}
-              className={cn(
-                "flex h-12 items-center justify-between rounded-xl border px-3 text-sm font-medium",
-                language.available
-                  ? `border-${language.id === "ar" ? "primary" : "secondary"} ${language.id === "ar" ? "bg-primary-soft" : "bg-background"}`
-                  : "text-muted-foreground",
-              )}
-            >
-              <span>{language.label}</span>
-              {language.available ? (
-                <Check className="size-4 text-primary" aria-label="اللغة الحالية" />
-              ) : null}
+          {languages.map((languageOption) => (
+            <li key={languageOption.id}>
+              <button
+                type="button"
+                aria-current={languageOption.id === language ? "true" : undefined}
+                onClick={() => setLanguage(languageOption.id)}
+                className={cn(
+                  "flex h-12 w-full items-center justify-between rounded-xl border px-3 text-sm font-medium",
+                  languageOption.id === language
+                    ? "border-primary bg-primary-soft"
+                    : "bg-background text-muted-foreground",
+                )}
+              >
+                <span>{languageOption.label}</span>
+                {languageOption.id === language ? (
+                  <Check className="size-4 text-primary" aria-label={t("profile.currentLanguage")} />
+                ) : null}
+              </button>
             </li>
           ))}
         </ul>
       </Card>
 
-      <Card title="المظهر">
-        <div role="radiogroup" aria-label="المظهر" className="grid grid-cols-3 gap-2">
-          {themes.map(({ id, label, icon: Icon }) => (
+      <Card title={t("profile.appearance")}>
+        <div role="radiogroup" aria-label={t("profile.appearance")} className="grid grid-cols-3 gap-2">
+          {themes.map(({ id, icon: Icon }) => (
             <button
               key={id}
               type="button"
@@ -244,11 +246,11 @@ export function ProfileSettings() {
               )}
             >
               <Icon className="size-5" aria-hidden />
-              {label}
+              {t(`profile.${id}`)}
             </button>
           ))}
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">يُحفظ المظهر على هذا الهاتف.</p>
+        <p className="mt-2 text-xs text-muted-foreground">{t("profile.themeSaved")}</p>
       </Card>
 
     </div>

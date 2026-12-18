@@ -26,12 +26,22 @@ function LoginPage() {
   const signInWithGoogle = async () => {
     setError(null);
     try {
-      await supabase.auth.signInWithOAuth({
+      const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.origin + "/admin" },
+        options: {
+          redirectTo: `${window.location.origin}/admin`,
+          skipBrowserRedirect: true,
+        },
       });
+      if (error) {
+        setError(error.message || "تعذّر تسجيل الدخول عبر جوجل. يرجى المحاولة مرة أخرى.");
+        return;
+      }
+      if (data?.url) {
+        window.location.assign(data.url);
+      }
     } catch (err) {
-      setError("تعذّر تسجيل الدخول عبر جوجل. يرجى المحاولة مرة أخرى.");
+      setError(err instanceof Error ? err.message : "تعذّر تسجيل الدخول عبر جوجل. يرجى المحاولة مرة أخرى.");
     }
   };
 
