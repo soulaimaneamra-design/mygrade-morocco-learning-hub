@@ -6,9 +6,15 @@ import {
   type Subject,
 } from "@/lib/grades";
 import { ShareGradeStory } from "./ShareGradeStory";
+import { useEffect } from "react";
+import { useAppStore } from "@/store/app-store";
 
 export function GradeSummary({ subjects }: { subjects: Subject[] }) {
   const average = overallAverage(subjects);
+  const { setCalculatedAverage } = useAppStore();
+  useEffect(() => {
+    setCalculatedAverage(average);
+  }, [average, setCalculatedAverage]);
   const counted = subjects.filter(
     (s) => subjectAverage(s.grades) !== null && parseCoefficient(s.coefficient) !== null,
   ).length;

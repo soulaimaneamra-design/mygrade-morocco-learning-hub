@@ -3,11 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, FileText } from "lucide-react";
 import { z } from "zod";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Notice } from "@/components/shared/Notice";
 import { LibraryList } from "@/components/study/LibraryList";
 import { LessonDetail } from "@/components/study/LessonDetail";
 import { StudyPlanner } from "@/components/study/StudyPlanner";
 import { StudyTabs, studyTabs } from "@/components/study/StudyTabs";
+import { DigitalNotebook } from "@/components/study/DigitalNotebook";
+import { ScientificCalculator } from "@/components/tools/ScientificCalculator";
 import { moroccanLessons, sampleExams, sampleLessons, type LibraryItem } from "@/data/sample";
 import { pageMeta } from "@/lib/seo";
 
@@ -74,11 +75,10 @@ function StudyPage() {
             <LibraryList items={sampleExams} icon={FileText} notice="" />
           ) : null}
           {active === "planner" ? <StudyPlanner /> : null}
+          {active === "notebook" ? <DigitalNotebook /> : null}
+          {active === "calculator" ? <ScientificCalculator /> : null}
         </div>
 
-        {active === "planner" ? null : (
-          <Notice className="mt-5">الدفتر الرقمي سيُضاف هنا لاحقاً، ويتطلب هو أيضاً خادماً.</Notice>
-        )}
       </main>
     </div>
   );

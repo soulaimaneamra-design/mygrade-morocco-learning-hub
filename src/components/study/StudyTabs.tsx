@@ -6,11 +6,13 @@ export const studyTabs: { id: StudyTab; label: string }[] = [
   { id: "lessons", label: "الدروس" },
   { id: "exams", label: "الامتحانات" },
   { id: "planner", label: "المخطط" },
+  { id: "notebook", label: "دفتر رقمي" },
+  { id: "calculator", label: "حاسبة علمية" },
 ];
 
 export function StudyTabs({ active }: { active: StudyTab }) {
   return (
-    <nav aria-label="أقسام الدراسة" className="grid grid-cols-3 gap-1 rounded-2xl bg-card p-1 shadow-lift">
+    <nav aria-label="أقسام الدراسة" className="grid grid-cols-3 gap-1 rounded-2xl bg-card p-1 shadow-lift md:grid-cols-5">
       {studyTabs.map((tab) => (
         <Link
           key={tab.id}

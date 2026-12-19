@@ -66,6 +66,8 @@ type Setter<T> = Dispatch<SetStateAction<T>>;
 interface AppStore {
   subjects: Subject[];
   setSubjects: Setter<Subject[]>;
+  calculatedAverage: number | null;
+  setCalculatedAverage: (average: number | null) => void;
   tasks: PlannerTask[];
   setTasks: Setter<PlannerTask[]>;
   profile: StudentProfile;
@@ -142,6 +144,7 @@ function writeGamification(state: GamificationState): void {
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [subjects, setSubjects] = useState<Subject[]>(starterSubjects);
+  const [calculatedAverage, setCalculatedAverage] = useState<number | null>(null);
   const [tasks, setTasks] = useState<PlannerTask[]>([]);
   const [profile, setProfile] = useState<StudentProfile>({ name: "", levelId: "", streamId: null });
   const [questions, setQuestions] = useState<string[]>([]);
@@ -292,11 +295,21 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     }
   }, [profile]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(GRADES_KEY, JSON.stringify(subjects));
+    } catch {
+      // Grades stay in memory if storage is unavailable.
+    }
+  }, [subjects]);
+
   return (
     <AppStoreContext.Provider
       value={{
         subjects,
         setSubjects,
+        calculatedAverage,
+        setCalculatedAverage,
         tasks,
         setTasks,
         profile,

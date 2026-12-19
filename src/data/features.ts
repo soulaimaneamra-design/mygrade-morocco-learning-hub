@@ -18,7 +18,7 @@ import type { NavPath } from "./navigation";
  */
 export type FeatureStatus = "ready" | "soon" | "backend";
 
-export type StudyTab = "lessons" | "exams" | "planner";
+export type StudyTab = "lessons" | "exams" | "planner" | "notebook" | "calculator";
 
 export interface Feature {
   id: string;
@@ -87,7 +87,8 @@ export const features: Feature[] = [
     description: "دوّن ملاحظاتك وملخصاتك.",
     icon: NotebookPen,
     to: "/study",
-    status: "backend",
+    tab: "notebook",
+    status: "ready",
     keywords: ["ملاحظات", "دفتر", "تدوين", "notes"],
   },
   {

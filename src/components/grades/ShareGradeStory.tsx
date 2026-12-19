@@ -17,12 +17,12 @@ import { cn } from "@/lib/utils";
  * canvas (preview) and downloads the full-size PNG for Stories.
  */
 export function ShareGradeStory() {
-  const { subjects, profile } = useAppStore();
+  const { subjects, profile, calculatedAverage } = useAppStore();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const average = overallAverage(subjects);
+  const average = calculatedAverage ?? overallAverage(subjects);
   const data: StoryCardData = {
     studentName: profile.name.trim(),
     levelLabel: profile.levelId ? curriculumLevelLabel(profile.levelId) : "المستوى الدراسي",

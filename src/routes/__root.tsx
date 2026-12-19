@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -17,6 +17,10 @@ import { InstallPrompt } from "../components/layout/InstallPrompt";
 import { AppStoreProvider } from "../store/app-store";
 import { LanguageProvider } from "../store/language-store";
 import { registerPwa } from "../lib/pwa";
+import { CalculatorModal } from "../components/tools/CalculatorModal";
+import { BrandSplash } from "../components/shared/BrandSplash";
+import { ProfileSetup } from "../components/profile/ProfileSetup";
+import { supabase } from "../integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -104,7 +108,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
       { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "manifest", href: "/manifest.json" },
       { name: "theme-color", content: "#5b21b6" },
       { name: "mobile-web-app-capable", content: "yes" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -137,10 +144,61 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const [showSplash, setShowSplash] = useState(true);
+  const [onboardingUserId, setOnboardingUserId] = useState<string | null>(null);
 
   // PWA: register the network-first service worker (production only, see lib/pwa.ts).
   useEffect(() => {
     registerPwa();
+    const splashTimer = window.setTimeout(() => setShowSplash(false), 1800);
+    return () => window.clearTimeout(splashTimer);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const applySession = async (sessionUserId: string | null) => {
+      if (cancelled) return;
+      if (!sessionUserId) {
+        try {
+          const guest = window.localStorage.getItem("mygrade-guest") === "1";
+          if (!guest && window.location.pathname !== "/login") {
+            window.location.assign("/login");
+          }
+        } catch {
+          if (window.location.pathname !== "/login") window.location.assign("/login");
+        }
+        setOnboardingUserId(null);
+        return;
+      }
+
+      const { data } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", sessionUserId)
+        .maybeSingle();
+      if (cancelled) return;
+      const profile = data as Record<string, unknown> | null;
+      const needsSetup =
+        !profile?.level_id || !profile?.age || !profile?.study_language ||
+        (["b1", "b2"].includes(String(profile.level_id)) && !profile?.branch);
+      setOnboardingUserId(needsSetup ? sessionUserId : null);
+      try {
+        window.localStorage.removeItem("mygrade-guest");
+      } catch {
+        // Guest mode is a best-effort preference.
+      }
+    };
+
+    void supabase.auth.getSession().then(({ data }) => {
+      void applySession(data.session?.user.id ?? null);
+    });
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      void applySession(session?.user.id ?? null);
+    });
+    return () => {
+      cancelled = true;
+      authListener.subscription.unsubscribe();
+    };
   }, []);
 
   return (
@@ -148,7 +206,12 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AppStoreProvider>
         <LanguageProvider>
+          {showSplash ? <BrandSplash /> : null}
+          {onboardingUserId ? (
+            <ProfileSetup userId={onboardingUserId} onComplete={() => setOnboardingUserId(null)} />
+          ) : null}
           <Outlet />
+          <CalculatorModal />
           <InstallPrompt />
           <BottomNav />
         </LanguageProvider>

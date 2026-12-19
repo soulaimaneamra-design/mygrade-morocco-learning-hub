@@ -1,9 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { navItems } from "@/data/navigation";
 import { useLanguage } from "@/store/language-store";
+import { useRouterState } from "@tanstack/react-router";
 
 export function BottomNav() {
   const { t } = useLanguage();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  if (pathname === "/login") return null;
   return (
     <nav
       aria-label={t("nav.main_navigation") || "التنقل الرئيسي"}

@@ -14,7 +14,7 @@ const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const OFFLINE_URL = "/offline.html";
 
-const PRECACHE = ["/", OFFLINE_URL, "/manifest.webmanifest", "/favicon.svg"];
+const PRECACHE = ["/", OFFLINE_URL, "/manifest.json", "/manifest.webmanifest", "/favicon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

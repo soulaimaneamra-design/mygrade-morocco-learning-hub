@@ -131,7 +131,7 @@ export function LessonDetail({ lesson }: { lesson: LibraryItem & { content?: Les
   ));
 
   return (
-    <div className="mx-auto min-h-screen max-w-4xl space-y-6 bg-card p-6">
+    <div className="mx-auto min-h-screen max-w-4xl space-y-6 bg-card p-6 pb-28">
       <header className="border-b pb-4">
         <h1 className="text-2xl font-bold">{lesson.title}</h1>
         <p className="text-muted-foreground">{lesson.subject}</p>
