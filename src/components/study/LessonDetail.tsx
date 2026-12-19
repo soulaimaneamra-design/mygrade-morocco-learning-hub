@@ -4,6 +4,8 @@ import type { LibraryItem, LessonContent } from "@/data/sample";
 import { XP_VALUES } from "@/lib/gamification";
 import { useAppStore } from "@/store/app-store";
 import { useLanguage } from "@/store/language-store";
+import { useNavigate } from "@tanstack/react-router";
+
 
 /** Quick actions under the lesson, mirroring the assistant's suggestion pills. */
 const quickActionPills = {
@@ -21,8 +23,9 @@ const fallbackContent: LessonContent = {
 };
 
 export function LessonDetail({ lesson }: { lesson: LibraryItem & { content?: LessonContent } }) {
-  const { isPro, awardXp } = useAppStore();
+  const { isPro, awardXp, setQuestions } = useAppStore();
   const { language } = useLanguage();
+  const navigate = useNavigate();
   const [completed, setCompleted] = useState(false);
   const [credited, setCredited] = useState<number | null>(null);
   const [pomodoroActive, setPomodoroActive] = useState(false);
@@ -63,7 +66,8 @@ export function LessonDetail({ lesson }: { lesson: LibraryItem & { content?: Les
 
   const handleExplain = () => {
     const question = `اشرح لي درس: ${lesson.title}\n${content.definitions}\n${content.rules}\n${content.solvedExamples}`;
-    alert(`جاهز في المساعد الذكي:\n${question}`);
+    setQuestions((prev) => [...prev, question]);
+    navigate({ to: "/assistant" });
   };
 
   const handlePDF = () => {
@@ -116,7 +120,10 @@ export function LessonDetail({ lesson }: { lesson: LibraryItem & { content?: Les
     <button
       key={pill}
       type="button"
-      onClick={() => alert(`جاهز في المساعد الذكي: ${pill} — ${lesson.title}`)}
+      onClick={() => {
+        setQuestions((prev) => [...prev, `${pill} — ${lesson.title}`]);
+        navigate({ to: "/assistant" });
+      }}
       className="mx-2 rounded-xl border bg-primary px-4 py-2 text-sm font-medium text-primary-foreground outline-hidden hover:bg-primary-soft focus-visible:ring-3 focus-visible:ring-ring/40"
     >
       {pill}
