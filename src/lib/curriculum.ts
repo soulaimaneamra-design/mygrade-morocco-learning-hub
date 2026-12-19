@@ -23,6 +23,7 @@ import {
   type CurriculumStream,
   type CurriculumSubject,
 } from "@/data/levels";
+import { officialExams } from "@/data/officialExams";
 
 /* ------------------------------------------------------------------ */
 /* Supabase client helper                                             */
@@ -136,12 +137,32 @@ export async function fetchLessons(levelId?: string, streamId?: string): Promise
 export async function fetchExams(levelId?: string, streamId?: string): Promise<CurriculumItem[]> {
   try {
     const rows = await fetchRawTable("exams");
-    return rows
+    const adminItems = rows
       .map(normalizeItem)
       .filter((item): item is CurriculumItem => item !== null)
       .filter((item) => matchesLevelStream(item, levelId, streamId));
+    const builtIn = officialExams
+      .filter((exam) => (!levelId || exam.levelId === levelId) && (!streamId || exam.streamId === null || exam.streamId === streamId))
+      .map((exam) => ({
+        id: exam.id,
+        subject: exam.subject,
+        title: exam.title,
+        detail: exam.detail,
+        levelId: exam.levelId,
+        streamId: exam.streamId,
+      }));
+    return [...builtIn, ...adminItems];
   } catch {
-    return FALLBACK_EXAMS.filter((item) => matchesLevelStream(item, levelId, streamId));
+    return officialExams
+      .filter((exam) => (!levelId || exam.levelId === levelId) && (!streamId || exam.streamId === null || exam.streamId === streamId))
+      .map((exam) => ({
+        id: exam.id,
+        subject: exam.subject,
+        title: exam.title,
+        detail: exam.detail,
+        levelId: exam.levelId,
+        streamId: exam.streamId,
+      }));
   }
 }
 

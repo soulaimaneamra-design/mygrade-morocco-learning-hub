@@ -6,13 +6,54 @@ import { useAppStore } from "@/store/app-store";
 import { GradeSummary } from "./GradeSummary";
 import { SubjectCard } from "./SubjectCard";
 import { MoroccanExamCalculator } from "./MoroccanExamCalculator";
+import { branchesForLevel, schoolLevelGroups, curriculumLevelLabel } from "@/data/levels";
 
 export function GradeCalculator() {
-  const { subjects, setSubjects } = useAppStore();
+  const { subjects, setSubjects, profile, setProfile } = useAppStore();
   const [tab, setTab] = useState<"continuous" | "exams">("continuous");
+  const branches = branchesForLevel(profile.levelId);
 
   return (
     <div className="space-y-4">
+      <section className="rounded-2xl border bg-card p-4 shadow-soft">
+        <h2 className="mb-3 font-semibold">المستوى والشعبة</h2>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-[11px] text-muted-foreground">المستوى الدراسي</span>
+            <select
+              value={profile.levelId}
+              onChange={(event) => setProfile((prev) => ({ ...prev, levelId: event.target.value, streamId: null }))}
+              className="h-11 w-full rounded-xl border bg-background px-3 text-sm"
+            >
+              <option value="">اختر المستوى</option>
+              {schoolLevelGroups.map((group) => (
+                <optgroup key={group.label} label={group.label}>
+                  {group.levels.map((level) => <option key={level.id} value={level.id}>{level.label}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          {branches.length > 0 && (
+            <label className="block">
+              <span className="mb-1 block text-[11px] text-muted-foreground">الشعبة</span>
+              <select
+                value={profile.streamId ?? ""}
+                onChange={(event) => setProfile((prev) => ({ ...prev, streamId: event.target.value as typeof prev.streamId }))}
+                className="h-11 w-full rounded-xl border bg-background px-3 text-sm"
+              >
+                <option value="">اختر الشعبة</option>
+                {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.label}</option>)}
+              </select>
+            </label>
+          )}
+        </div>
+        {profile.levelId ? (
+          <p className="mt-2 text-xs text-muted-foreground">
+            الحساب مخصص لـ: {curriculumLevelLabel(profile.levelId)}
+            {profile.streamId ? ` · ${branches.find((branch) => branch.id === profile.streamId)?.label ?? ""}` : ""}
+          </p>
+        ) : null}
+      </section>
       <div className="grid grid-cols-2 gap-1 rounded-2xl bg-card p-1 shadow-soft">
         <button type="button" onClick={() => setTab("continuous")} className={`h-11 rounded-xl text-sm font-semibold ${tab === "continuous" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>المراقبة المستمرة</button>
         <button type="button" onClick={() => setTab("exams")} className={`h-11 rounded-xl text-sm font-semibold ${tab === "exams" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>الوطني والجهوي والموحد</button>

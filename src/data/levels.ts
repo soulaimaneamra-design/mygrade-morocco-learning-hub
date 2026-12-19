@@ -54,6 +54,38 @@ export interface CurriculumStream {
   appliesTo: string[];
 }
 
+export const moroccanBranchesByLevel: Record<string, { id: string; label: string }[]> = {
+  tc: [
+    { id: "tc-scientific", label: "الجذع المشترك العلمي" },
+    { id: "tc-original", label: "الجذع المشترك للتعليم الأصيل" },
+    { id: "tc-humanities", label: "الجذع المشترك للآداب والعلوم الإنسانية" },
+    { id: "tc-tech", label: "الجذع المشترك التكنولوجي" },
+  ],
+  b1: [
+    { id: "b1-exp", label: "العلوم التجريبية" },
+    { id: "b1-math", label: "العلوم الرياضية" },
+    { id: "b1-economics", label: "العلوم الاقتصادية والتدبير" },
+    { id: "b1-letters", label: "الآداب والعلوم الإنسانية" },
+    { id: "b1-tech-elec", label: "العلوم والتكنولوجيات الكهربائية" },
+    { id: "b1-tech-mech", label: "العلوم والتكنولوجيات الميكانيكية" },
+  ],
+  b2: [
+    { id: "b2-pc", label: "مسلك العلوم الفيزيائية (PC)" },
+    { id: "b2-svt", label: "مسلك علوم الحياة والأرض (SVT)" },
+    { id: "b2-agri", label: "مسلك العلوم الزراعية" },
+    { id: "b2-math-a", label: "العلوم الرياضية أ" },
+    { id: "b2-math-b", label: "العلوم الرياضية ب" },
+    { id: "b2-economics", label: "العلوم الاقتصادية" },
+    { id: "b2-accounting", label: "علوم التدبير المحاسباتي" },
+    { id: "b2-letters", label: "الآداب" },
+    { id: "b2-humanities", label: "العلوم الإنسانية" },
+  ],
+};
+
+export function branchesForLevel(levelId: string): { id: string; label: string }[] {
+  return moroccanBranchesByLevel[levelId] ?? [];
+}
+
 export interface CurriculumSubject {
   id: string;
   name: string;

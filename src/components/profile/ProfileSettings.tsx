@@ -6,7 +6,7 @@ import { ProBadge } from "@/components/rewards/ProBadge";
 import { proDaysRemaining } from "@/lib/gamification";
 import { Notice } from "@/components/shared/Notice";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { schoolLevelGroups } from "@/data/levels";
+import { branchesForLevel, schoolLevelGroups } from "@/data/levels";
 import { cn } from "@/lib/utils";
 import { useAppStore, type ThemeChoice } from "@/store/app-store";
 import { useLanguage } from "@/store/language-store";
@@ -309,7 +309,10 @@ export function ProfileSettings() {
           <span className="mb-1 block text-[11px] text-muted-foreground">{t("profile.selectLevel")}</span>
           <select
             value={profile.levelId}
-            onChange={(e) => setProfile((prev) => ({ ...prev, levelId: e.target.value }))}
+            onChange={(e) => {
+              setProfile((prev) => ({ ...prev, levelId: e.target.value, streamId: null }));
+              setBranch("");
+            }}
             aria-label={t("profile.level")}
             className={field}
           >
@@ -325,15 +328,20 @@ export function ProfileSettings() {
             ))}
           </select>
         </label>
-        {["b1", "b2"].includes(profile.levelId) && (
+        {branchesForLevel(profile.levelId).length > 0 && (
           <label className="mt-3 block">
             <span className="mb-1 block text-[11px] text-muted-foreground">الشعبة</span>
-            <select value={branch} onChange={(event) => setBranch(event.target.value)} className={field}>
+            <select
+              value={branch}
+              onChange={(event) => {
+                setBranch(event.target.value);
+                setProfile((prev) => ({ ...prev, streamId: event.target.value as typeof prev.streamId }));
+              }}
+              className={field}
+            >
               <option value="">اختر الشعبة</option>
-              {["stream-sciences-exp", "stream-sciences-math", "stream-economics", "stream-letters", "stream-tech"].map((id) => (
-                <option key={id} value={id}>
-                  {id === "stream-sciences-exp" ? "علوم فيزيائية" : id === "stream-sciences-math" ? "علوم رياضية" : id === "stream-economics" ? "علوم اقتصادية" : id === "stream-letters" ? "آداب وعلوم إنسانية" : "علوم وتكنولوجيات"}
-                </option>
+              {branchesForLevel(profile.levelId).map((item) => (
+                <option key={item.id} value={item.id}>{item.label}</option>
               ))}
             </select>
           </label>

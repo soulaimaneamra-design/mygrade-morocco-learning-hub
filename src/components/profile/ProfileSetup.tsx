@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { GraduationCap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { schoolLevelGroups, isBacLevel, streamsForLevel } from "@/data/levels";
+import { schoolLevelGroups, branchesForLevel } from "@/data/levels";
 import { Notice } from "@/components/shared/Notice";
 
 type Props = { userId: string; onComplete: () => void };
@@ -14,11 +14,10 @@ export function ProfileSetup({ userId, onComplete }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const highSchool = isBacLevel(levelId);
-  const streams = streamsForLevel(levelId);
+  const branches = branchesForLevel(levelId);
 
   const save = async () => {
-    if (!levelId || !age || (highSchool && !streamId)) {
+    if (!levelId || !age || (branches.length > 0 && !streamId)) {
       setError("يرجى اختيار المستوى والشعبة وإضافة السن.");
       return;
     }
@@ -76,13 +75,13 @@ export function ProfileSetup({ userId, onComplete }: Props) {
             </select>
           </label>
 
-          {highSchool && streams.length > 0 && (
+          {branches.length > 0 && (
             <label className="block">
               <span className="mb-1 block text-xs text-muted-foreground">الشعبة</span>
               <select value={streamId} onChange={(event) => setStreamId(event.target.value)} className="h-11 w-full rounded-xl border bg-background px-3 text-sm">
                 <option value="">اختر الشعبة</option>
-                {streams.map((stream) => (
-                  <option key={stream.id} value={stream.id}>{stream.label}</option>
+                {branches.map((branch) => (
+                  <option key={branch.id} value={branch.id}>{branch.label}</option>
                 ))}
               </select>
             </label>

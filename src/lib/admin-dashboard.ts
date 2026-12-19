@@ -31,6 +31,8 @@ export interface ContentQuestionInput {
   options: string[];
   answerIndex: number;
   explanation: string;
+  levelId?: string;
+  streamId?: string;
 }
 
 export function rowStr(row: RawRow, ...keys: string[]): string {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, FileText } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { z } from "zod";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { LibraryList } from "@/components/study/LibraryList";
@@ -9,7 +9,11 @@ import { StudyPlanner } from "@/components/study/StudyPlanner";
 import { StudyTabs, studyTabs } from "@/components/study/StudyTabs";
 import { DigitalNotebook } from "@/components/study/DigitalNotebook";
 import { ScientificCalculator } from "@/components/tools/ScientificCalculator";
-import { moroccanLessons, sampleExams, sampleLessons, type LibraryItem } from "@/data/sample";
+import { moroccanLessons, sampleLessons, type LibraryItem } from "@/data/sample";
+import { ExamBank } from "@/components/study/ExamBank";
+import { officialExams } from "@/data/officialExams";
+import { useAppStore } from "@/store/app-store";
+import { useExams } from "@/lib/curriculum";
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/study")({
@@ -25,6 +29,8 @@ export const Route = createFileRoute("/study")({
 
 function StudyPage() {
   const { tab } = Route.useSearch();
+  const { profile } = useAppStore();
+  const examsQuery = useExams(profile.levelId || undefined, profile.streamId || undefined);
   const active = studyTabs.find((t) => t.id === tab)?.id ?? "lessons";
   const [selectedLesson, setSelectedLesson] = useState<LibraryItem | null>(null);
 
@@ -72,7 +78,28 @@ function StudyPage() {
             />
           ) : null}
           {active === "exams" ? (
-            <LibraryList items={sampleExams} icon={FileText} notice="" />
+            <ExamBank exams={[
+              ...officialExams.filter((exam) =>
+                (!profile.levelId || exam.levelId === profile.levelId) &&
+                (!profile.streamId || exam.streamId === null || exam.streamId === profile.streamId)
+              ),
+              ...examsQuery.data
+                ?.filter((exam) => exam.levelId === (profile.levelId || exam.levelId))
+                .filter((exam) => !exam.id.startsWith("official-"))
+                .map((exam) => ({
+                  id: exam.id,
+                  levelId: exam.levelId,
+                  streamId: exam.streamId,
+                  subject: exam.subject,
+                  title: exam.title,
+                  detail: exam.detail || "امتحان مضاف من الإدارة",
+                  session: "الدورة العادية" as const,
+                  year: 2025,
+                  exercises: [{ title: "تمرين مضاف من الإدارة", prompt: exam.detail || "راجع نص الامتحان من المصدر المعتمد.", correction: ["اقرأ المعطيات وحدد المطلوب.", "طبّق الخطة المناسبة للمادة.", "تحقق من النتيجة والوحدة أو السياق."] }],
+                  source: "https://telmidtice.men.gov.ma",
+                  sourceLabel: "بوابة التلميذ التربوية الرسمية",
+                })) ?? [],
+            ]} />
           ) : null}
           {active === "planner" ? <StudyPlanner /> : null}
           {active === "notebook" ? <DigitalNotebook /> : null}

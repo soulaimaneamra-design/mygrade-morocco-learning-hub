@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Check, Sparkles, X } from "lucide-react";
-import { sampleDailyQuestion, type DailyQuestionData } from "@/data/sample";
 import { useAppStore } from "@/store/app-store";
 import { cn } from "@/lib/utils";
+import { activeLevelBranchLabel, fetchSupabaseQuestions, getBuiltInQuestions, type LevelQuestion } from "@/lib/question-bank";
 
 /**
  * Daily Question component that dynamically loads MCQs from Supabase.
@@ -10,13 +10,26 @@ import { cn } from "@/lib/utils";
  * Includes a "60 Second Friend Challenge" mode with shareable WhatsApp link.
  */
 export function DailyQuestion() {
-  const { awardXp } = useAppStore();
+  const { awardXp, profile } = useAppStore();
   const [selected, setSelected] = useState<number | null>(null);
   const [earnedXp, setEarnedXp] = useState<number | null>(null);
   const [xpAwarded, setXpAwarded] = useState(false);
+  const [remoteQuestions, setRemoteQuestions] = useState<LevelQuestion[]>([]);
 
-  // Sample question until a per-level question bank is connected (labelled in UI).
-  const questionData: DailyQuestionData = sampleDailyQuestion;
+  useEffect(() => {
+    const levelId = profile.levelId || "b2";
+    void fetchSupabaseQuestions(levelId, profile.streamId).then(setRemoteQuestions);
+  }, [profile.levelId, profile.streamId]);
+
+  const questionData = useMemo(() => {
+    const levelId = profile.levelId || "b2";
+    const pool = [...remoteQuestions, ...getBuiltInQuestions(levelId, profile.streamId)];
+    if (!pool.length) return null;
+    const daySeed = Number(new Date().toISOString().slice(0, 10).replace(/-/g, ""));
+    return pool[daySeed % pool.length]!;
+  }, [profile.levelId, profile.streamId, remoteQuestions]);
+
+  if (!questionData) return null;
 
   const answered = selected !== null;
   const isCorrect = answered && selected === questionData.correctIndex;
@@ -35,7 +48,7 @@ export function DailyQuestion() {
   return (
     <div className="rounded-2xl border bg-card p-4 shadow-soft">
       <p className="text-xs font-medium text-primary">
-        {questionData.subject} · {questionData.level}
+        {questionData.subject} · {activeLevelBranchLabel(profile.levelId || "b2", profile.streamId)}
       </p>
       <p className="mt-2 font-semibold text-foreground">{questionData.question}</p>
       {questionData.expression ? (

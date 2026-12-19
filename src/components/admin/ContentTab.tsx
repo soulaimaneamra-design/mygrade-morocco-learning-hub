@@ -81,7 +81,7 @@ export function ContentTab() {
     mutationFn: async () => {
       if (kind === "lessons") return saveLesson({ subject, topic: title, body }, editingId ?? undefined);
       if (kind === "exams") return saveExam({ subject, title, body }, editingId ?? undefined);
-      return saveQuestion({ subject, ...question }, editingId ?? undefined);
+      return saveQuestion({ subject, ...question, levelId, streamId: "" }, editingId ?? undefined);
     },
     onSuccess: () => {
       toast.success(editingId ? "حُدِّث المحتوى." : "أُضيف المحتوى بنجاح.");

@@ -86,17 +86,17 @@ function AssistantChatContent() {
       });
 
       const result = (await response.json().catch(() => null)) as
-        | { answer?: string | null; error?: string }
+        | { reply?: string | null; error?: string }
         | null;
 
-      if (!response.ok || !result || result.error || typeof result.answer !== "string") {
+      if (!response.ok || !result || result.error || typeof result.reply !== "string") {
         throw new Error(
           result?.error || "حدث خطأ في استعلام المساعد، حاول مرة أخرى",
         );
       }
       setReplies((prev) =>
         prev.map((reply) =>
-          reply.id === id ? { ...reply, answer: result.answer ?? undefined } : reply,
+          reply.id === id ? { ...reply, answer: result.reply ?? undefined } : reply,
         ),
       );
     } catch (err) {

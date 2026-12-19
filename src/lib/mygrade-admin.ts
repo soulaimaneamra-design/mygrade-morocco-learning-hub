@@ -560,6 +560,8 @@ export async function saveQuestion(values: ContentQuestionInput, editingId?: str
   const payload: ContentFormValues = {
     title: values.text,
     subject: values.options?.[0] ? values.options[0] : "",
+    levelId: values.levelId ?? "",
+    streamId: values.streamId ?? "",
     detail: values.explanation,
     description: values.explanation,
     question: values.text,

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, Check, CircleHelp, Timer, X, Zap } from "lucide-react";
-import { SampleTag } from "@/components/home/SampleTag";
-import { challengeQuestions } from "@/data/gamification";
 import { XP_KIND_LABELS, XP_VALUES, type GamificationState, type XpKind } from "@/lib/gamification";
 import { cn } from "@/lib/utils";
+import { useAppStore } from "@/store/app-store";
+import { activeLevelBranchLabel, fetchSupabaseQuestions, getBuiltInQuestions, type LevelQuestion } from "@/lib/question-bank";
 
 const earnRows: { kind: XpKind; icon: typeof BookOpen; hint: string }[] = [
   { kind: "lesson", icon: BookOpen, hint: "من زر «إتمام الدرس» داخل كل درس" },
@@ -24,15 +24,25 @@ interface ChallengesCardProps {
  * completed run grants challenge XP.
  */
 export function ChallengesCard({ gamification, onAward }: ChallengesCardProps) {
+  const { profile } = useAppStore();
   const [phase, setPhase] = useState<"idle" | "running" | "done">("idle");
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(60);
   const timerRef = useRef<number | null>(null);
+  const [questions, setQuestions] = useState<LevelQuestion[]>(() =>
+    getBuiltInQuestions(profile.levelId || "b2", profile.streamId),
+  );
 
-  const questions = challengeQuestions;
-  const current = questions[index % questions.length] ?? questions[0]!;
+  useEffect(() => {
+    const levelId = profile.levelId || "b2";
+    const streamId = profile.streamId;
+    void fetchSupabaseQuestions(levelId, streamId).then((remote) => {
+      setQuestions([...remote, ...getBuiltInQuestions(levelId, streamId)]);
+    });
+  }, [profile.levelId, profile.streamId]);
+  const current = questions[index % questions.length] ?? getBuiltInQuestions(profile.levelId || "b2", profile.streamId)[0]!;
   const answered = selected !== null;
   const isCorrect = answered && selected === current.correctIndex;
 
@@ -115,7 +125,9 @@ export function ChallengesCard({ gamification, onAward }: ChallengesCardProps) {
         <div className="flex items-center gap-2">
           <Timer className="size-5 text-primary" aria-hidden />
           <h3 className="text-base font-semibold">تحدي الـ 60 ثانية</h3>
-          <SampleTag label="أسئلة تجريبية" />
+          <span className="rounded-full bg-primary-soft px-2 py-1 text-[11px] font-semibold text-primary">
+            {activeLevelBranchLabel(profile.levelId || "b2", profile.streamId)}
+          </span>
         </div>
 
         {phase === "idle" ? (
