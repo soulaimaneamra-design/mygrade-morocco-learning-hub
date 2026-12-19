@@ -7,16 +7,18 @@ import { GradeSummary } from "./GradeSummary";
 import { SubjectCard } from "./SubjectCard";
 import { MoroccanExamCalculator } from "./MoroccanExamCalculator";
 import { branchesForLevel, schoolLevelGroups, curriculumLevelLabel } from "@/data/levels";
+import { useLanguage } from "@/store/language-store";
 
 export function GradeCalculator() {
   const { subjects, setSubjects, profile, setProfile } = useAppStore();
+  const { t } = useLanguage();
   const [tab, setTab] = useState<"continuous" | "exams">("continuous");
   const branches = branchesForLevel(profile.levelId);
 
   return (
     <div className="space-y-4">
       <section className="rounded-2xl border bg-card p-4 shadow-soft">
-        <h2 className="mb-3 font-semibold">المستوى والشعبة</h2>
+        <h2 className="mb-3 font-semibold">{t("grades.levelAndBranch")}</h2>
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1 block text-[11px] text-muted-foreground">المستوى الدراسي</span>
@@ -55,8 +57,8 @@ export function GradeCalculator() {
         ) : null}
       </section>
       <div className="grid grid-cols-2 gap-1 rounded-2xl bg-card p-1 shadow-soft">
-        <button type="button" onClick={() => setTab("continuous")} className={`h-11 rounded-xl text-sm font-semibold ${tab === "continuous" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>المراقبة المستمرة</button>
-        <button type="button" onClick={() => setTab("exams")} className={`h-11 rounded-xl text-sm font-semibold ${tab === "exams" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>الوطني والجهوي والموحد</button>
+        <button type="button" onClick={() => setTab("continuous")} className={`h-11 rounded-xl text-sm font-semibold ${tab === "continuous" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{t("grades.continuous")}</button>
+        <button type="button" onClick={() => setTab("exams")} className={`h-11 rounded-xl text-sm font-semibold ${tab === "exams" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{t("grades.exams")}</button>
       </div>
       {tab === "exams" ? <MoroccanExamCalculator /> : (
         <>
@@ -93,13 +95,13 @@ export function GradeCalculator() {
             { id: "new-1", name: "", coefficient: "1", grades: ["", ""] },
           ])}
           className="flex h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground">
-          <Plus className="size-4" aria-hidden /> إضافة مادة
+          <Plus className="size-4" aria-hidden /> {t("grades.addSubject")}
         </button>
         <button
           type="button"
           onClick={() => setSubjects(starterSubjects)}
           className="flex h-12 items-center justify-center gap-2 rounded-xl border bg-card px-4 text-sm font-medium">
-          <RotateCcw className="size-4" aria-hidden /> إعادة التعيين
+          <RotateCcw className="size-4" aria-hidden /> {t("grades.reset")}
         </button>
       </div>
 

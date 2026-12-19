@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
-import { SampleTag } from "@/components/home/SampleTag";
 import { Notice } from "@/components/shared/Notice";
 import type { LibraryItem, LessonContent } from "@/data/sample";
+import { useLanguage } from "@/store/language-store";
 
 interface LibraryListProps {
   items: LibraryItem[];
@@ -13,6 +13,7 @@ interface LibraryListProps {
 
 /** Preview of a content library. Items are examples and cannot be opened until content exists. */
 export function LibraryList({ items, icon: Icon, notice, onLessonClick }: LibraryListProps) {
+  const { t } = useLanguage();
   return (
     <div className="space-y-3">
       {notice && <Notice tone="backend">{notice}</Notice>}
@@ -20,8 +21,9 @@ export function LibraryList({ items, icon: Icon, notice, onLessonClick }: Librar
         {items.map((item) => (
           <li
             key={item.id}
-            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card p-3 shadow-soft"
+            className="rounded-2xl border bg-card p-3 shadow-soft"
           >
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
               <Icon className="size-5" aria-hidden />
             </span>
@@ -31,20 +33,20 @@ export function LibraryList({ items, icon: Icon, notice, onLessonClick }: Librar
                 {item.subject} · {item.detail}
               </p>
             </div>
-            <SampleTag label="مثال" />
+            </div>
             {onLessonClick && (
-              <div className="mt-2 flex gap-2">
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <button
-                  className="flex-1 rounded-xl border bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-soft"
+                  className="rounded-xl border bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-soft"
                   onClick={() => onLessonClick(item)}
                 >
-اشرح لي بالمساعد الذكي
+                  {t("study.explainWithAssistant")}
                 </button>
                 <button
-                  className="flex-1 rounded-xl border bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-soft"
+                  className="rounded-xl border bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-soft"
                   onClick={() => alert("Download PDF summary")}
                 >
-تحميل ملخص الدرس PDF
+                  {t("study.downloadPdf")}
                 </button>
               </div>
             )}

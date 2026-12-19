@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, Crown, Monitor, Moon, Sparkles, Sun, Trophy, UserRound, Upload, KeyRound, LogOut } from "lucide-react";
+import { Check, Crown, Monitor, Moon, Sparkles, Sun, Trophy, UserRound, Upload, KeyRound, LogOut, Share2 } from "lucide-react";
+import { toast } from "sonner";
 import { FeedbackModal } from "./FeedbackModal";
 import { ProBadge } from "@/components/rewards/ProBadge";
 import { proDaysRemaining } from "@/lib/gamification";
@@ -50,7 +51,7 @@ export function ProfileSettings() {
   const [email, setEmail] = useState("");
   const [branch, setBranch] = useState("");
   const [age, setAge] = useState("");
-  const [studyLanguage, setStudyLanguage] = useState("ar");
+  const [studyLanguage, setStudyLanguage] = useState<"biof" | "arabic">("arabic");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
@@ -80,10 +81,15 @@ export function ProfileSettings() {
         if (data) {
           setSync("synced");
           const row = data as Record<string, unknown>;
-          setProfile({ name: String(row.full_name ?? ""), levelId: String(row.level_id ?? ""), streamId: (row.branch as typeof profile.streamId) ?? null });
+          setProfile({
+            name: String(row.full_name ?? ""),
+            levelId: String(row.level_id ?? ""),
+            streamId: (row.branch as typeof profile.streamId) ?? null,
+            languageTrack: row.study_language === "biof" ? "biof" : "arabic",
+          });
           setBranch(String(row.branch ?? ""));
           setAge(row.age == null ? "" : String(row.age));
-          setStudyLanguage(String(row.study_language ?? "ar"));
+          setStudyLanguage(row.study_language === "biof" ? "biof" : "arabic");
           setAvatarUrl(String(row.avatar_url ?? googleAvatar ?? ""));
           if (!row.avatar_url && googleAvatar) {
             await supabase.from("profiles").update({ avatar_url: googleAvatar }).eq("id", user.id);
@@ -103,7 +109,12 @@ export function ProfileSettings() {
 
   const save = async () => {
     setError(null);
-    setProfile({ name: profile.name, levelId: profile.levelId, streamId: profile.streamId });
+    setProfile({
+      name: profile.name,
+      levelId: profile.levelId,
+      streamId: profile.streamId,
+      languageTrack: studyLanguage === "biof" ? "biof" : "arabic",
+    });
     if (sync !== "synced") {
       // No session yet: edits are kept on this device only.
       return;
@@ -169,6 +180,26 @@ export function ProfileSettings() {
   const logout = async () => {
     await supabase.auth.signOut();
     window.location.assign("/login");
+  };
+
+  const shareApp = async () => {
+    const url = window.location.origin;
+    const text = t("profile.shareText");
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "MyGrade", text, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success(t("profile.shareCopied"));
+      }
+    } catch {
+      try {
+        await navigator.clipboard.writeText(url);
+        toast.success(t("profile.shareCopied"));
+      } catch {
+        toast.error(t("common.error"));
+      }
+    }
   };
 
   const signedIn = sync === "synced";
@@ -286,11 +317,10 @@ export function ProfileSettings() {
                 <input type="number" min="5" max="100" value={age} onChange={(event) => setAge(event.target.value)} className={field} />
               </label>
               <label className="block">
-                <span className="mb-1 block text-[11px] text-muted-foreground">لغة الدراسة</span>
-                <select value={studyLanguage} onChange={(event) => setStudyLanguage(event.target.value)} className={field}>
-                  <option value="ar">العربية</option>
-                  <option value="fr">Français</option>
-                  <option value="en">English</option>
+                <span className="mb-1 block text-[11px] text-muted-foreground">{t("profile.languageTrack")}</span>
+                <select value={studyLanguage} onChange={(event) => setStudyLanguage(event.target.value as "biof" | "arabic")} className={field}>
+                  <option value="biof">{t("profile.languageTrackBiof")}</option>
+                  <option value="arabic">{t("profile.languageTrackArabic")}</option>
                 </select>
               </label>
             </div>
@@ -328,9 +358,24 @@ export function ProfileSettings() {
             ))}
           </select>
         </label>
+        <label className="mt-3 block">
+          <span className="mb-1 block text-[11px] text-muted-foreground">{t("profile.languageTrack")}</span>
+          <select
+            value={profile.languageTrack}
+            onChange={(event) => {
+              const languageTrack = event.target.value === "biof" ? "biof" : "arabic";
+              setStudyLanguage(languageTrack);
+              setProfile((prev) => ({ ...prev, languageTrack }));
+            }}
+            className={field}
+          >
+            <option value="biof">{t("profile.languageTrackBiof")}</option>
+            <option value="arabic">{t("profile.languageTrackArabic")}</option>
+          </select>
+        </label>
         {branchesForLevel(profile.levelId).length > 0 && (
           <label className="mt-3 block">
-            <span className="mb-1 block text-[11px] text-muted-foreground">الشعبة</span>
+            <span className="mb-1 block text-[11px] text-muted-foreground">{t("profile.branch")}</span>
             <select
               value={branch}
               onChange={(event) => {
@@ -339,7 +384,7 @@ export function ProfileSettings() {
               }}
               className={field}
             >
-              <option value="">اختر الشعبة</option>
+              <option value="">{t("profile.selectBranch")}</option>
               {branchesForLevel(profile.levelId).map((item) => (
                 <option key={item.id} value={item.id}>{item.label}</option>
               ))}
@@ -400,9 +445,13 @@ export function ProfileSettings() {
 
       {signedIn ? (
         <button type="button" onClick={() => void logout()} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-destructive/30 text-sm font-semibold text-destructive">
-          <LogOut className="size-4" aria-hidden /> تسجيل الخروج
+          <LogOut className="size-4" aria-hidden /> {t("profile.logout")}
         </button>
       ) : null}
+
+      <button type="button" onClick={() => void shareApp()} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border bg-card text-sm font-semibold text-primary">
+        <Share2 className="size-4" aria-hidden /> {t("profile.shareApp")}
+      </button>
 
       <Card title={t("profile.appearance")}>
         <div role="radiogroup" aria-label={t("profile.appearance")} className="grid grid-cols-3 gap-2">

@@ -38,6 +38,7 @@ import { useCurrentUser } from "@/lib/admin";
 import type { AdminSettings } from "@/lib/admin-dashboard";
 import { buildProPlansCatalog } from "@/lib/pro-plans";
 import { fetchAdminSettings } from "@/lib/mygrade-admin";
+import { useLanguage } from "@/store/language-store";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -67,6 +68,7 @@ type AdminTabValue = (typeof TABS)[number]["value"];
 /* ------------------------------------------------------------------ */
 
 function AdminDashboardPage() {
+  const { t } = useLanguage();
   const { user, email, profile, loading } = useCurrentUser();
   const [activeTab, setActiveTab] = useState<AdminTabValue>("subscriptions");
   const [settingsOverride, setSettingsOverride] = useState<AdminSettings | null>(null);
@@ -138,7 +140,7 @@ function AdminDashboardPage() {
             الحساب المطلوب: <span dir="ltr" className="font-mono text-xs">{ADMIN_EMAIL}</span>
           </p>
           <Button type="button" variant="outline" onClick={logout} className="mt-5 rounded-full">
-            تسجيل الخروج
+            {t("profile.logout")}
           </Button>
         </div>
       </main>
@@ -173,7 +175,7 @@ function AdminDashboardPage() {
             className="ms-auto h-8 rounded-full bg-white/20 text-primary-foreground shadow-none hover:bg-white/30"
             onClick={logout}
           >
-            تسجيل الخروج
+            {t("profile.logout")}
           </Button>
         </div>
       </header>

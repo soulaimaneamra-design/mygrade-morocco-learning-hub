@@ -32,13 +32,17 @@ export function AssistantChat() {
 function AssistantChatContent() {
   const { questions, setQuestions, profile } = useAppStore();
   const quota = useDailyImageQuota();
-  const { direction } = useLanguage();
+  const { direction, language, t } = useLanguage();
   const [draft, setDraft] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [replies, setReplies] = useState<ChatReply[]>([]);
   const [sending, setSending] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
-  const [selectedLanguage, setSelectedLanguage] = useState<"ar" | "fr" | "en">("ar");
+  const [selectedLanguage, setSelectedLanguage] = useState<"ar" | "fr" | "en">(language);
+
+  useEffect(() => {
+    setSelectedLanguage(language);
+  }, [language]);
 
   // On mount, if there are questions but no replies, 
   // we might want to auto-trigger the last one if it was just added.
@@ -52,7 +56,7 @@ function AssistantChatContent() {
       const history = questions.slice(0, -1).map((q, i) => ({
         id: `hist-${i}`,
         question: q,
-        answer: "سؤال سابق من هذه الجلسة.",
+        answer: t("assistant.previousQuestion"),
       }));
       setReplies([...history]);
       
@@ -118,7 +122,7 @@ function AssistantChatContent() {
       return;
     }
 
-    const question = text || "صورة مرفقة للتحليل";
+    const question = text || t("assistant.attachedImage");
     setQuestions((prev) => [...prev, question]);
     setDraft("");
     setImage(null);
@@ -141,8 +145,8 @@ function AssistantChatContent() {
           <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary">
             <Sparkles className="size-6" aria-hidden />
           </span>
-          <p className="mt-3 font-semibold">بماذا تريد أن أساعدك؟</p>
-          <p className="mt-1 text-xs text-muted-foreground">أمثلة لأسئلة يمكنك كتابتها:</p>
+          <p className="mt-3 font-semibold">{t("assistant.greeting")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t("assistant.examples")}</p>
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             {pills}
             {assistantSuggestions.map((suggestion) => (
@@ -172,7 +176,7 @@ function AssistantChatContent() {
                     {reply.answer ?? (
                       <div className="flex items-center gap-2">
                         <Sparkles className="size-4 animate-spin-slow" />
-                        <span>يفكر المساعد...</span>
+                        <span>{t("assistant.thinking")}</span>
                       </div>
                     )}
                   </div>
@@ -185,18 +189,18 @@ function AssistantChatContent() {
       )}
 
       <Notice className="mt-4">
-        <p className="text-xs font-medium">Analyze images today:</p>
+        <p className="text-xs font-medium">
+          {t("assistant.imageQuota")}:
+        </p>
         <p className="text-xs">
-          {quota.remaining} من {quota.limit} — {quota.exceeded
-            ? "reached the daily limit, counter resets tomorrow"
-            : "sending with an image consumes one daily quota"}
+          {quota.remaining} / {quota.limit} — {t("assistant.imageQuotaDetail")}
         </p>
       </Notice>
 
       <form onSubmit={send} className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t bg-background/95 px-4 py-2.5 backdrop-blur-md">
         <div className="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)_auto] gap-2">
           <div className="relative">
-            <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="اكتب سؤالك هنا…" aria-label="اكتب سؤالك" maxLength={500} disabled={sending} className="h-12 rounded-full border bg-card px-4 text-sm outline-hidden focus-visible:ring-3 focus-visible:ring-ring/40 disabled:opacity-60" />
+            <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={t("assistant.placeholder")} aria-label={t("assistant.placeholder")} maxLength={500} disabled={sending} className="h-12 rounded-full border bg-card px-4 text-sm outline-hidden focus-visible:ring-3 focus-visible:ring-ring/40 disabled:opacity-60" />
             {image && (
               <button type="button" onClick={removeImage} aria-label="إزالة الصورة المرفقة" className="absolute top-2 end-2 grid size-6 place-items-center rounded-full bg-background text-muted-foreground hover:text-primary">
                 <X className="size-4" aria-hidden />

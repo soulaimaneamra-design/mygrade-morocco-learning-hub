@@ -9,11 +9,12 @@ import { StudyPlanner } from "@/components/study/StudyPlanner";
 import { StudyTabs, studyTabs } from "@/components/study/StudyTabs";
 import { DigitalNotebook } from "@/components/study/DigitalNotebook";
 import { ScientificCalculator } from "@/components/tools/ScientificCalculator";
-import { moroccanLessons, sampleLessons, type LibraryItem } from "@/data/sample";
+import { moroccanLessons, type LibraryItem, type LessonContent } from "@/data/sample";
 import { ExamBank } from "@/components/study/ExamBank";
 import { officialExams } from "@/data/officialExams";
 import { useAppStore } from "@/store/app-store";
-import { useExams } from "@/lib/curriculum";
+import { useExams, useLessons } from "@/lib/curriculum";
+import { useLanguage } from "@/store/language-store";
 import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/study")({
@@ -30,21 +31,33 @@ export const Route = createFileRoute("/study")({
 function StudyPage() {
   const { tab } = Route.useSearch();
   const { profile } = useAppStore();
+  const { t, language } = useLanguage();
   const examsQuery = useExams(profile.levelId || undefined, profile.streamId || undefined);
+  const lessonsQuery = useLessons(profile.levelId || undefined, profile.streamId || undefined);
   const active = studyTabs.find((t) => t.id === tab)?.id ?? "lessons";
   const [selectedLesson, setSelectedLesson] = useState<LibraryItem | null>(null);
 
-  // Sample lessons paired with their sample content by index (graceful
-  // fallback when lengths differ); exams are the plain sample list.
-  const lessonsWithContent = sampleLessons.map((lesson, index) => ({
-    ...lesson,
-    content: moroccanLessons[index],
-  }));
+  const lessonItems: (LibraryItem & { content?: LessonContent })[] = (lessonsQuery.data ?? [])
+    .filter((lesson) => {
+      const track = profile.languageTrack;
+      if (!lesson.levelId) return true;
+      if (profile.levelId && lesson.levelId !== profile.levelId) return false;
+      if (profile.streamId && lesson.streamId && lesson.streamId !== profile.streamId) return false;
+      void track;
+      return true;
+    })
+    .map((lesson, index) => ({
+      id: lesson.id,
+      subject: lesson.subject,
+      title: lesson.title,
+      detail: lesson.detail,
+      content: moroccanLessons[index % moroccanLessons.length],
+    }));
 
   const handleLessonClick = (lesson: LibraryItem) => setSelectedLesson(lesson);
 
   if (selectedLesson) {
-    const lesson = lessonsWithContent.find((l) => l.id === selectedLesson.id) ?? selectedLesson;
+    const lesson = lessonItems.find((l) => l.id === selectedLesson.id) ?? selectedLesson;
     return (
       <div className="min-h-screen pb-28">
         <div className="mx-auto max-w-3xl px-5 pt-5">
@@ -54,7 +67,7 @@ function StudyPage() {
             className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-primary outline-hidden focus-visible:ring-3 focus-visible:ring-ring/40"
           >
             <ArrowRight className="size-4" aria-hidden />
-            عودة إلى قائمة الدروس
+            {t("study.backToLessons")}
           </button>
         </div>
         <LessonDetail lesson={lesson} />
@@ -64,14 +77,14 @@ function StudyPage() {
 
   return (
     <div className="min-h-screen pb-28">
-      <PageHeader title="الدراسة" subtitle="الدروس، الامتحانات ومخطط المراجعة" />
+      <PageHeader title={t("study.title")} subtitle={t("study.subtitle")} />
       <main className="mx-auto max-w-3xl px-5 pt-5">
         <StudyTabs active={active} />
 
         <div className="mt-5">
           {active === "lessons" ? (
             <LibraryList
-              items={sampleLessons}
+              items={lessonItems}
               icon={BookOpen}
               onLessonClick={handleLessonClick}
               notice=""

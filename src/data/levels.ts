@@ -86,6 +86,37 @@ export function branchesForLevel(levelId: string): { id: string; label: string }
   return moroccanBranchesByLevel[levelId] ?? [];
 }
 
+export function localizeLevelLabel(levelId: string, locale: "ar" | "fr" | "en"): string {
+  const arabic = curriculumLevels.find((level) => level.id === levelId)?.label ?? levelId;
+  if (locale === "ar") return arabic;
+  const en: Record<string, string> = {
+    p1:"1st Primary",p2:"2nd Primary",p3:"3rd Primary",p4:"4th Primary",p5:"5th Primary",p6:"6th Primary",
+    c1:"1st Middle",c2:"2nd Middle",c3:"3rd Middle",tc:"Common Core",b1:"1st Year Baccalaureate",b2:"2nd Year Baccalaureate",
+  };
+  const fr: Record<string, string> = {
+    p1:"1ère primaire",p2:"2ème primaire",p3:"3ème primaire",p4:"4ème primaire",p5:"5ème primaire",p6:"6ème primaire",
+    c1:"1ère collège",c2:"2ème collège",c3:"3ème collège",tc:"Tronc commun",b1:"1ère Bac",b2:"2ème Bac",
+  };
+  return locale === "fr" ? (fr[levelId] ?? arabic) : (en[levelId] ?? arabic);
+}
+
+export function localizeBranchLabel(branchId: string, locale: "ar" | "fr" | "en"): string {
+  const branch = Object.values(moroccanBranchesByLevel).flat().find((item) => item.id === branchId);
+  if (!branch) return branchId;
+  if (locale === "ar") return branch.label;
+  const fr: Record<string,string> = {
+    "tc-scientific":"Tronc commun scientifique","tc-original":"Tronc commun de l'éducation islamique","tc-humanities":"Tronc commun lettres et sciences humaines","tc-tech":"Tronc commun technologique",
+    "b1-exp":"Sciences expérimentales","b1-math":"Sciences mathématiques","b1-economics":"Sciences économiques et gestion","b1-letters":"Lettres et sciences humaines","b1-tech-elec":"Technologies électriques","b1-tech-mech":"Technologies mécaniques",
+    "b2-pc":"Sciences physiques (PC)","b2-svt":"Sciences de la vie et de la Terre (SVT)","b2-agri":"Sciences agricoles","b2-math-a":"Sciences mathématiques A","b2-math-b":"Sciences mathématiques B","b2-economics":"Sciences économiques","b2-accounting":"Gestion comptable","b2-letters":"Lettres","b2-humanities":"Sciences humaines",
+  };
+  const en: Record<string,string> = {
+    "tc-scientific":"Common Core Sciences","tc-original":"Common Core Islamic Education","tc-humanities":"Common Core Humanities","tc-tech":"Common Core Technology",
+    "b1-exp":"Experimental Sciences","b1-math":"Mathematical Sciences","b1-economics":"Economics and Management","b1-letters":"Humanities","b1-tech-elec":"Electrical Technologies","b1-tech-mech":"Mechanical Technologies",
+    "b2-pc":"Physical Sciences (PC)","b2-svt":"Life and Earth Sciences (SVT)","b2-agri":"Agricultural Sciences","b2-math-a":"Mathematics A","b2-math-b":"Mathematics B","b2-economics":"Economics","b2-accounting":"Accounting","b2-letters":"Literature","b2-humanities":"Human Sciences",
+  };
+  return locale === "fr" ? (fr[branchId] ?? branch.label) : (en[branchId] ?? branch.label);
+}
+
 export interface CurriculumSubject {
   id: string;
   name: string;

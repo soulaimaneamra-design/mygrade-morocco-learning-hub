@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { StudyTab } from "@/data/features";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/store/language-store";
 
 export const studyTabs: { id: StudyTab; label: string }[] = [
   { id: "lessons", label: "الدروس" },
@@ -11,6 +12,10 @@ export const studyTabs: { id: StudyTab; label: string }[] = [
 ];
 
 export function StudyTabs({ active }: { active: StudyTab }) {
+  const { t } = useLanguage();
+  const labels: Record<string,string> = {
+    lessons:t("study.lessons"), exams:t("study.exams"), planner:t("study.planner"), notebook:t("study.notebook"), calculator:t("study.calculator"),
+  };
   return (
     <nav aria-label="أقسام الدراسة" className="grid grid-cols-3 gap-1 rounded-2xl bg-card p-1 shadow-lift md:grid-cols-5">
       {studyTabs.map((tab) => (
@@ -26,7 +31,7 @@ export function StudyTabs({ active }: { active: StudyTab }) {
             tab.id === active && "bg-primary text-primary-foreground",
           )}
         >
-          {tab.label}
+          {labels[tab.id]}
         </Link>
       ))}
     </nav>

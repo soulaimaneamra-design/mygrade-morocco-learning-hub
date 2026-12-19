@@ -43,7 +43,10 @@ export interface StudentProfile {
   name: string;
   levelId: string;
   streamId: StreamId | null;
+  languageTrack: LanguageTrack;
 }
+
+export type LanguageTrack = "biof" | "arabic";
 
 export type StreamId =
   | "stream-sciences-exp"
@@ -165,7 +168,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [subjects, setSubjects] = useState<Subject[]>(starterSubjects);
   const [calculatedAverage, setCalculatedAverage] = useState<number | null>(null);
   const [tasks, setTasks] = useState<PlannerTask[]>([]);
-  const [profile, setProfile] = useState<StudentProfile>({ name: "", levelId: "", streamId: null });
+  const [profile, setProfile] = useState<StudentProfile>({
+    name: "",
+    levelId: "",
+    streamId: null,
+    languageTrack: "arabic",
+  });
   const [questions, setQuestions] = useState<string[]>([]);
   const [gamification, setGamification] = useState<GamificationState>(emptyGamificationState);
   const [theme, setThemeState] = useState<ThemeChoice>("light");
@@ -183,7 +191,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     if (saved) {
       try {
         const profileData = JSON.parse(saved);
-        setProfile(profileData);
+        setProfile({
+          name: String(profileData.name ?? ""),
+          levelId: String(profileData.levelId ?? ""),
+          streamId: (profileData.streamId as StreamId | null) ?? null,
+          languageTrack: profileData.languageTrack === "biof" ? "biof" : "arabic",
+        });
       } catch {
         // Keep current state if parse fails
       }

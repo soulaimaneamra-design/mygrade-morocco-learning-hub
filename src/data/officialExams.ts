@@ -71,3 +71,59 @@ export const officialExams: OfficialExam[] = [
   makeExam("c3", null, "الفيزياء والكيمياء", "امتحان جهوي موحد للفيزياء والكيمياء", 2024, "الدورة الاستدراكية", 0, "الكهرباء والمادة", "فسر تجربة كهربائية أو كيميائية اعتمادا على المعطيات.", ["نميز الظواهر والعناصر في التجربة.", "نطبق قوانين الظاهرة وحساباتها.", "نفسر النتيجة ونقارنها بالقيمة المتوقعة."]),
   makeExam("p6", null, "الرياضيات", "امتحان محلي / جهوي — السادس ابتدائي", 2025, "الدورة العادية", 2, "الكسور والنسب", "قارن كسرين واحسب نسبة من كمية مع طريقة مرتبة.", ["نحول الكسور إلى مقام مشترك.", "نطبق قاعدة المقارنة أو الحساب.", "نكتب النتيجة ونوضح وحدتها."]),
 ];
+
+const extraExamSpecs: Array<{
+  levelId: string;
+  subject: string;
+  title: string;
+  year: number;
+  session: OfficialExam["session"];
+  sourceIndex: number;
+  exerciseTitle: string;
+  prompt: string;
+  correction: string[];
+}> = [
+  { levelId:"b2", subject:"الرياضيات", title:"الامتحان الوطني الموحد — الرياضيات", year:2024, session:"الدورة العادية", sourceIndex:0, exerciseTitle:"دراسة دالة وحدسية", prompt:"ادرس نهاية ودالة مشتقة وبيّن التغيرات، ثم فسر منحناها هندسيا.", correction:["نحدد مجموعة التعريف والنهايات.","نحسب الدالة المشتقة ونحل المشتقة.","ننجز جدول التغيرات ونحدد النقط المهمة."] },
+  { levelId:"b2", subject:"الرياضيات", title:"الامتحان الوطني الموحد — الرياضيات", year:2023, session:"الدورة الاستدراكية", sourceIndex:1, exerciseTitle:"الاحتمالات والأعداد المركبة", prompt:"احسب احتمالا مع شرط، ثم حل معادلة مركبة مرتبطة بالمسألة.", correction:["نحدد فضاء التجربة والأحداث.","نستعمل قاعدة الاحتمال الشرطي أو الأشجار.","نحل المعادلة المركبة ونتحقق من الحلول."] },
+  { levelId:"b2", subject:"الفيزياء والكيمياء", title:"الامتحان الوطني الموحد — الفيزياء والكيمياء", year:2025, session:"الدورة العادية", sourceIndex:0, exerciseTitle:"المتحولات والميكانيك", prompt:"حلل تجربة ميكانيكية أو كهربائية وانقل المعطيات إلى معادلات.", correction:["نكتب القانون المنطبق ونحدد الوحدات.","نحل المعادلة التفاضلية أو النظمية.","نقارن القيمة النظرية بالتجريبية ونفسر الانحراف."] },
+  { levelId:"b2", subject:"الفيزياء والكيمياء", title:"الامتحان الوطني الموحد — الفيزياء والكيمياء", year:2022, session:"الدورة الاستدراكية", sourceIndex:2, exerciseTitle:"الحمض والقاعدة", prompt:"فسر تطور كميات الحمض والقاعدة وحدد ثوابت الأكسدة والإرجاع.", correction:["نحدد المزدوجات ونوازن نصف المعادلات.","نحسب الثوابت والمقادير الكمية.","نفسر تطور المادة قياسا بالجدول أو المنحنى."] },
+  { levelId:"b2", subject:"علوم الحياة والأرض", title:"الامتحان الوطني الموحد — علوم الحياة والأرض", year:2025, session:"الدورة العادية", sourceIndex:1, exerciseTitle:"المناعة والوراثة", prompt:"حلل معطيات المناعة أو الوراثة واستنتج آلية انتقال المعلومة.", correction:["نحدد المشاهد والوثائق والنتائج.","نربط المعطيات بالآليات الخلوية أو الجينية.","نصوغ استنتاجا منطقيا مدعوما بالأدلة."] },
+  { levelId:"b2", subject:"علوم الحياة والأرض", title:"الامتحان الوطني الموحد — علوم الحياة والأرض", year:2023, session:"الدورة الاستدراكية", sourceIndex:0, exerciseTitle:"التنظيم العصبي والعضلي", prompt:"فسر انتقال الرسالة العصبية وآثارها على العضو المستجيب.", correction:["نحدد نوع العصب والمسار العصبي.","نربط التركيب الوظيفي بالاستجابة.","نستنتج آلية التنسيق العصبي العضلي."] },
+  { levelId:"b2", subject:"الفلسفة", title:"الامتحان الوطني الموحد — الفلسفة", year:2024, session:"الدورة العادية", sourceIndex:1, exerciseTitle:"النص الفلسفي والمسالة", prompt:"حلل نصا فلسفيا وحدد مفاهيمه الإشكالية وحججه.", correction:["نصوغ موضوع النص ومشكلته.","نحلل الأطروحة والحجج والبناء المنطقي.","نصوغ موقفا مبررا مع أمثلة مدروسة."] },
+  { levelId:"b2", subject:"اللغة الإنجليزية", title:"الامتحان الوطني الموحد — اللغة الإنجليزية", year:2025, session:"الدورة العادية", sourceIndex:2, exerciseTitle:"Reading comprehension", prompt:"Read the passage and answer comprehension questions about context and purpose.", correction:["Identify the main idea and supporting details.","Use the text to justify each answer.","Write clear complete sentences."] },
+  { levelId:"b2", subject:"الاقتصاد والتنظيم", title:"الامتحان الوطني الموحد — الاقتصاد والتنظيم", year:2024, session:"الدورة الاستدراكية", sourceIndex:0, exerciseTitle:"التوازن الاقتصادي والمقاولات", prompt:"حلل مؤشرا اقتصاديا أو تدبير مؤسسة واقترح قرارا ملائما.", correction:["نحسب المؤشرات ونرتب المعطيات.","نفسر العلاقة الاقتصادية الظاهرة.","نقترح قرارا ونبرر أثره المتوقع."] },
+  { levelId:"b1", subject:"اللغة الفرنسية", title:"الامتحان الجهوي الموحد — اللغة الفرنسية", year:2025, session:"الدورة العادية", sourceIndex:1, exerciseTitle:"Compréhension et production écrite", prompt:"Analysez le texte proposé puis rédigez une réponse structurée.", correction:["Relevez la thèse, les arguments et les procédés.","Organisez l'introduction, le développement et la conclusion.","Justifiez chaque idée par une référence au texte."] },
+  { levelId:"b1", subject:"اللغة الفرنسية", title:"الامتحان الجهوي الموحد — اللغة الفرنسية", year:2023, session:"الدورة الاستدراكية", sourceIndex:0, exerciseTitle:"Étude de texte", prompt:"Dégagez le champ lexical et expliquez l'effet des images.", correction:["Identifiez les procédés dominants.","Reliez les mots à la tonalité du texte.","Tirez une conclusion précise."] },
+  { levelId:"b1", subject:"التاريخ والجغرافيا", title:"الامتحان الجهوي الموحد — الاجتماعيات", year:2024, session:"الدورة العادية", sourceIndex:2, exerciseTitle:"المغرب المعاصر والعلاقات الدولية", prompt:"حلل حدثا تاريخيا ومؤشرا جغرافيا انطلاقا من الوثائق.", correction:["نحدد السياق الزمني والمكاني.","نستخرج الأدلة ونربطها بالأسباب.","نصل إلى استنتاج مبسط ودقيق."] },
+  { levelId:"b1", subject:"التاريخ والجغرافيا", title:"الامتحان الجهوي الموحد — الاجتماعيات", year:2022, session:"الدورة الاستدراكية", sourceIndex:1, exerciseTitle:"التنمية والتوزيع الجغرافي", prompt:"فسر تفاوت التنمية باعتماد خريطة ومعطيات إحصائية.", correction:["نميز اتجاهات التوزيع.","نربط المعطيات بعوامل طبيعية وبشرية.","نقترح تدبيرا مناسباً للتفاوت."] },
+  { levelId:"b1", subject:"التربية الإسلامية", title:"الامتحان الجهوي الموحد — التربية الإسلامية", year:2025, session:"الدورة العادية", sourceIndex:0, exerciseTitle:"القيم والسلوكيات الإسلامية", prompt:"استخرج القيم الإسلامية من النص وحدد أثرها في المجتمع.", correction:["نحدد الموضوع والفكرة الأساسية.","نربط النص بالقيم الشرعية.","نقدم مواقف تطبيقية مستندة إلى الدليل."] },
+  { levelId:"b1", subject:"التربية الإسلامية", title:"الامتحان الجهوي الموحد — التربية الإسلامية", year:2023, session:"الدورة الاستدراكية", sourceIndex:2, exerciseTitle:"مقاصد الشريعة", prompt:"فسر المصلحة الشرعية واربطها بموقف معاصر.", correction:["نوضح المقصود بالمقصد.","نميز المصلحة من الضرر.","نثبت رأيا حجة وواضحا."] },
+  { levelId:"b1", subject:"اللغة العربية", title:"الامتحان الجهوي الموحد — اللغة العربية", year:2024, session:"الدورة العادية", sourceIndex:1, exerciseTitle:"التحليل والاستثمار", prompt:"حلل نصا أدبيا وحدد الظواهر الأسلوبية وربطها بالمعنى.", correction:["نحدد الموضوع والسياق.","نحلل الألفاظ والبناء والبلاغة.","نصوغ تعليقا مكونا من فكرة وأدلة."] },
+  { levelId:"b1", subject:"اللغة العربية", title:"الامتحان الجهوي الموحد — اللغة العربية", year:2022, session:"الدورة الاستدراكية", sourceIndex:0, exerciseTitle:"التعبير والإنشاء", prompt:"اكتب فقرة تأسيسية ومقترحا حجة حول موضوع لغوي.", correction:["نحدد الأطروحة والمصطلحات.","ننظم الحجة والأمثلة.","نراجع التماسك والإملاء."] },
+  { levelId:"c3", subject:"اللغة الفرنسية", title:"الامتحان الجهوي الموحد — اللغة الفرنسية", year:2025, session:"الدورة العادية", sourceIndex:1, exerciseTitle:"Compréhension", prompt:"Répondez aux questions à partir du texte proposé.", correction:["Soulignez les informations demandées.","Répondez avec des phrases complètes.","Justifiez les réponses par le texte."] },
+  { levelId:"c3", subject:"اللغة الفرنسية", title:"الامتحان الجهوي الموحد — اللغة الفرنسية", year:2022, session:"الدورة الاستدراكية", sourceIndex:0, exerciseTitle:"Production écrite", prompt:"Rédigez un texte court cohérent en respectant la consigne.", correction:["Définissez l'idée principale.","Organisez les paragraphes.","Corrigez les accords et la ponctuation."] },
+  { levelId:"c3", subject:"اللغة العربية", title:"الامتحان الجهوي الموحد — اللغة العربية", year:2024, session:"الدورة العادية", sourceIndex:1, exerciseTitle:"القراءة والتعبير", prompt:"أجب عن أسئلة النص وحدد الفكرة الرئيسية والأدلة.", correction:["نقرأ النص ونميز الحدث والموضوع.","نستخرج الأدلة المباشرة.","نكتب جوابا لغته واضحة ومتماسكة."] },
+  { levelId:"c3", subject:"اللغة العربية", title:"الامتحان الجهوي الموحد — اللغة العربية", year:2023, session:"الدورة الاستدراكية", sourceIndex:0, exerciseTitle:"اللغة والتراكيب", prompt:"حلل الجمل وحدد المبتدأ والخبر وعلامات الإعراب.", correction:["نميز الموقع النحوي.","نحدد العلامة من السياق.","نثبت الجواب ونراجع الإملاء."] },
+  { levelId:"c3", subject:"التاريخ والجغرافيا", title:"الامتحان الجهوي الموحد — الاجتماعيات", year:2025, session:"الدورة العادية", sourceIndex:2, exerciseTitle:"خرائط وتحليل", prompt:"حلل ظاهرة مكانية وحدد مراحلها التاريخية.", correction:["نقرأ الخريطة ومفتاحها.","نربط الظاهرة بالزمن والمكان.","نستنتج علاقات سببية واضحة."] },
+  { levelId:"c3", subject:"التربية الإسلامية", title:"الامتحان الجهوي الموحد — التربية الإسلامية", year:2024, session:"الدورة الاستدراكية", sourceIndex:0, exerciseTitle:"القيم الأخلاقية", prompt:"استنبط قيمة أخلاقية من النص واقترح موقفا تطبيقيا.", correction:["نحدد الدليل القرآني أو النبوي.","نفسر القاعدة الأخلاقية.","نقدم مثالا واقعيا مناسبا."] },
+  { levelId:"p6", subject:"الرياضيات", title:"الامتحان الإقليمي الموحد — الرياضيات", year:2024, session:"الدورة العادية", sourceIndex:0, exerciseTitle:"الأعداد والقياس", prompt:"أنجز عملية، قارن كميات وحدد قياسات هندسية.", correction:["نختار العملية المناسبة.","نحسب بدقة ونستعمل الوحدة.","نراجع النتيجة وجواب المسألة."] },
+  { levelId:"p6", subject:"الرياضيات", title:"الامتحان الإقليمي الموحد — الرياضيات", year:2023, session:"الدورة الاستدراكية", sourceIndex:1, exerciseTitle:"الكسور والمسائل", prompt:"حل مسألة تتعلق بالنسب والكسور بوحدات واضحة.", correction:["نحول القيم إن لزم الأمر.","نطبق النسبة أو الكسر.","نكتب الجواب والوحدة."] },
+  { levelId:"p6", subject:"اللغة الفرنسية", title:"الامتحان الإقليمي الموحد — اللغة الفرنسية", year:2025, session:"الدورة العادية", sourceIndex:1, exerciseTitle:"Lecture et écriture", prompt:"Lisez le texte puis répondez à des questions simples.", correction:["Cherchez les informations dans le texte.","Répondez par une phrase complète.","Respectez l'orthographe."] },
+  { levelId:"p6", subject:"اللغة العربية", title:"الامتحان الإقليمي الموحد — اللغة العربية", year:2024, session:"الدورة العادية", sourceIndex:0, exerciseTitle:"الفهم والتعبير", prompt:"اقرأ النص وأجب عن الأسئلة ثم اكتب فقرة قصيرة.", correction:["نميز المعنى والفكرة.","نرتب الجواب في جمل مفيدة.","نراجع علامات الترقيم والإملاء."] },
+  { levelId:"p6", subject:"التربية الإسلامية", title:"الامتحان الإقليمي الموحد — التربية الإسلامية", year:2023, session:"الدورة الاستدراكية", sourceIndex:2, exerciseTitle:"القيم والسيرة", prompt:"استخرج قيمة دينية من نص وتطبيقها في حياتك.", correction:["نحدد النص أو الموقف.","نربط القيمة بالسلوك.","نقدم مثالا مناسبا."] },
+];
+
+for (const exam of extraExamSpecs) {
+  officialExams.push(makeExam(
+    exam.levelId,
+    null,
+    exam.subject,
+    exam.title,
+    exam.year,
+    exam.session,
+    exam.sourceIndex,
+    exam.exerciseTitle,
+    exam.prompt,
+    exam.correction,
+  ));
+}

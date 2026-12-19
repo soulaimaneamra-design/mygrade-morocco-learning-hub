@@ -3,6 +3,7 @@ import { GraduationCap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { schoolLevelGroups, branchesForLevel } from "@/data/levels";
 import { Notice } from "@/components/shared/Notice";
+import { useLanguage } from "@/store/language-store";
 
 type Props = { userId: string; onComplete: () => void };
 
@@ -10,7 +11,8 @@ export function ProfileSetup({ userId, onComplete }: Props) {
   const [levelId, setLevelId] = useState("");
   const [streamId, setStreamId] = useState("");
   const [age, setAge] = useState("");
-  const [studyLanguage, setStudyLanguage] = useState("ar");
+  const [studyLanguage, setStudyLanguage] = useState<"biof" | "arabic">("arabic");
+  const { t, direction } = useLanguage();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,7 +45,7 @@ export function ProfileSetup({ userId, onComplete }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-background/95 px-4 py-8 backdrop-blur-sm" dir="rtl">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-background/95 px-4 py-8 backdrop-blur-sm" dir={direction}>
       <main className="w-full max-w-md rounded-3xl border bg-card p-5 shadow-lift">
         <div className="text-center">
           <span className="mx-auto grid size-16 place-items-center rounded-full bg-primary-soft text-primary">
@@ -93,11 +95,10 @@ export function ProfileSetup({ userId, onComplete }: Props) {
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs text-muted-foreground">لغة الدراسة</span>
-            <select value={studyLanguage} onChange={(event) => setStudyLanguage(event.target.value)} className="h-11 w-full rounded-xl border bg-background px-3 text-sm">
-              <option value="ar">العربية</option>
-              <option value="fr">Français</option>
-              <option value="en">English</option>
+            <span className="mb-1 block text-xs text-muted-foreground">{t("profile.languageTrack")}</span>
+            <select value={studyLanguage} onChange={(event) => setStudyLanguage(event.target.value as "biof" | "arabic")} className="h-11 w-full rounded-xl border bg-background px-3 text-sm">
+              <option value="biof">{t("profile.languageTrackBiof")}</option>
+              <option value="arabic">{t("profile.languageTrackArabic")}</option>
             </select>
           </label>
         </div>
